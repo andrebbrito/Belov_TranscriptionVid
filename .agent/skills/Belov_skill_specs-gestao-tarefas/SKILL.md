@@ -1,11 +1,11 @@
 ---
 name: Belov_skill_specs-gestao-tarefas
-description: Padroniza a gestão de especificações (specs/projeto/) e fila ordenada de tarefas (specs/tarefas/) em projetos de qualquer linguagem ou framework, com protocolo obrigatório Planejar -> Aprovar -> Executar, registro de auditoria em HTML (specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html) com logo Belov (img/logobelov.png), limpeza segura integrada ao Git e continuidade entre múltiplos agentes (Gemini e Claude). Deve ser ativada sempre que o usuário solicitar planejar, criar, listar, priorizar, aprovar, executar ou concluir tarefas em specs/, inicializar a estrutura specs/ em um projeto, atualizar especificações em specs/projeto/, registrar atividades no HTML, sincronizar ou limpar specs/tarefas/concluidas/ no Git, ou auditar a consistência de specs/.
+description: Padroniza o Harness criado pela Belov Engenharia na raiz do projeto para desenvolvimento de aplicações, rotinas, planilhas, documentos ou qualquer tarefa com Gemini ou Claude — abrangendo verificação obrigatória dos três arquivos de agentes na raiz (AGENTS.md, CLAUDE.md, GEMINI.md) na instalação e atualização, isolamento autocontido de todo produto gerado pela IA na pasta App/ (independente do Harness, replicando itens em comum), gestão de especificações (specs/projeto/), fila ordenada de tarefas (specs/tarefas/), protocolo obrigatório Planejar -> Aprovar -> Executar, registro mensal de auditoria em HTML (specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html) com logo Belov (img/logobelov.png) e limpeza segura integrada ao Git. Deve ser ativada sempre que o usuário solicitar planejar, criar, listar, priorizar, aprovar, executar ou concluir tarefas em specs/, inicializar ou atualizar o Harness e a estrutura specs/ e App/ em um projeto, atualizar especificações em specs/projeto/, registrar atividades no HTML, sincronizar ou limpar specs/tarefas/concluidas/ no Git, ou auditar a consistência de specs/ e do Harness.
 ---
 
 # Belov_skill_specs-gestao-tarefas
 
-Skill reutilizável e agnóstica de linguagem/framework para padronizar o funcionamento completo de `specs/` e sua relação com `specs/tarefas/` (Spec-Driven Development + fila ordenada de tarefas + portão obrigatório de aprovação + auditoria mensal em HTML + limpeza segura integrada ao Git).
+Skill reutilizável e agnóstica de linguagem/framework que define o **Harness criado pela Belov Engenharia** na raiz de qualquer projeto para padronizar o desenvolvimento de **aplicações, rotinas, planilhas, documentos ou qualquer tarefa** usando **Gemini** ou **Claude** — unindo governança de agentes (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), isolamento total do produto gerado pela IA em `App/`, Spec-Driven Development (`specs/projeto/`), fila ordenada de tarefas (`specs/tarefas/`), portão obrigatório de aprovação (`Planejar -> Aprovar -> Executar`), auditoria em HTML e limpeza segura integrada ao Git.
 
 Permite que múltiplos agentes (Gemini / Google Antigravity / Gemini CLI e Claude Code) e pessoas trabalhem de forma alternada no mesmo repositório mantendo **100% do estado em arquivos**.
 
@@ -20,55 +20,81 @@ Permite que múltiplos agentes (Gemini / Google Antigravity / Gemini CLI e Claud
 
 ---
 
-## 1. Arquitetura e Relação entre `specs/projeto/` e `specs/tarefas/`
+## 1. Arquitetura: Harness Belov Engenharia (Raiz), Produto (`App/`) e `specs/`
 
-A pasta `specs/` na raiz do projeto é a **fonte única de verdade** para especificações, fila de tarefas e auditoria:
+Tudo o que está na **pasta raiz** do projeto compõe o **Harness criado pela Belov Engenharia** para padronizar o desenvolvimento de aplicações, rotinas, planilhas, documentos ou qualquer tarefa usando **Gemini** ou **Claude**. Tudo o que for gerado pela IA como **produto/entregável** fica isolado e autocontido dentro da pasta **`App/`** na raiz, enquanto `specs/` é a **fonte única de verdade** para especificações, fila de tarefas e auditoria:
 
 ```text
-specs/
-├── projeto/                    # O QUE É o sistema (especificação viva)
-│   ├── projeto.md              # Identidade, visão geral, estrutura de pastas e índice de documentos
-│   ├── contratos.md            # Contratos/interfaces públicas (rotas, schemas, eventos, integrações)
-│   ├── ambientes.md            # Ambientes e dependências (sempre sem segredos)
-│   └── decisoes.md             # Registro histórico de decisões técnicas e de negócio
-└── tarefas/                    # O QUE FAZER e O QUE FOI FEITO (execução e auditoria)
-    ├── pendentes/              # Fila ativa: A fazer, Em andamento ou Bloqueada
-    │   └── .gitkeep
-    ├── concluidas/             # Área temporária pós-conclusão (ignorada no Git, exceto .gitkeep)
-    │   └── .gitkeep
-    └── registros/              # Histórico definitivo e imutável de auditoria em HTML
-        ├── _modelo.html        # Template base (usa ../../../img/logobelov.png no cabeçalho)
-        └── <NomeDaPastaRaiz>_YYYY-MM-DD.html  # Um arquivo HTML por dia (ex.: MeuProjeto_2026-12-23.html)
+<raiz-do-projeto>/                              # HARNESS BELOV ENGENHARIA (governança e padronização)
+├── AGENTS.md                                   # Fonte única de instruções para agentes (obrigatório)
+├── CLAUDE.md                                   # Ponteiro Claude Code -> AGENTS.md (obrigatório)
+├── GEMINI.md                                   # Ponteiro Gemini / Antigravity -> AGENTS.md (obrigatório)
+├── .gitignore                                  # Ignora specs/tarefas/concluidas/* (exceto .gitkeep)
+├── .agent/                                     # Skills (fonte única) e subagentes Gemini
+├── .claude/                                    # Ponteiros de skills e subagentes Claude Code
+├── img/
+│   └── logobelov.png                           # Logo usada no cabeçalho dos registros HTML do Harness
+├── specs/
+│   ├── projeto/                                # O QUE É o produto (especificação viva)
+│   │   ├── projeto.md                          # Identidade, visão geral, estrutura de pastas e índice
+│   │   ├── contratos.md                        # Contratos/interfaces públicas (rotas, schemas, integrações)
+│   │   ├── ambientes.md                        # Ambientes e dependências (sempre sem segredos)
+│   │   └── decisoes.md                         # Registro histórico de decisões técnicas e de negócio
+│   └── tarefas/                                # O QUE FAZER e O QUE FOI FEITO (execução e auditoria)
+│       ├── pendentes/                          # Fila ativa: A fazer, Em andamento ou Bloqueada
+│       │   └── .gitkeep
+│       ├── concluidas/                         # Área temporária pós-conclusão (ignorada no Git, exceto .gitkeep)
+│       │   └── .gitkeep
+│       └── registros/                          # Histórico definitivo e imutável de auditoria em HTML
+│           ├── _modelo.html                    # Template base (usa ../../../img/logobelov.png no cabeçalho)
+│           └── <NomeDaPastaRaiz>_YYYY-MM.html    # Um arquivo HTML por mês, agrupado por dia (ex.: MeuProjeto_2026-12.html)
+└── App/                                        # PRODUTO GERADO PELA IA (100% independente do Harness)
+    └── ...                                     # Aplicações, rotinas, planilhas, documentos, assets e configs próprios
 ```
 
 ### Regras estruturais obrigatórias
 
-1. **Separação estrita**: código-fonte, testes, dados ou arquivos temporários **NUNCA** ficam em `specs/`. Planejamento, tarefas ou logs **NUNCA** ficam na pasta de código-fonte do projeto.
-2. **Specs vs. Skills**: `specs/projeto/` descreve **O QUE É** este sistema específico; manuais operacionais e processos reutilizáveis ficam em skills, não em `specs/projeto/`.
-3. **Log único**: o **único** log de atividades do projeto é `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html`. É **proibido** criar logs paralelos (como `ProjectLog/`, `logs/*.md` ou arquivos de sessão).
-4. **Continuidade entre agentes (Gemini <-> Claude)**: todo o estado do trabalho vive nos arquivos de `specs/`, nunca apenas na conversa. Ao iniciar qualquer sessão no projeto, o agente deve:
+1. **Harness Belov Engenharia na raiz e 3 arquivos de agentes obrigatórios**: tudo o que está na raiz fora de `App/` pertence ao Harness criado pela Belov Engenharia. É obrigatório verificar (tanto em **instalações** quanto em **atualizações**) que os **três arquivos de agentes** existam na raiz (`AGENTS.md`, `CLAUDE.md` e `GEMINI.md`) com o entendimento do Harness e do isolamento em `App/`, garantindo operação consistente tanto no Gemini quanto no Claude.
+2. **Isolamento total e independente do produto em `App/`**:
+   - **Tudo o que for gerado pela IA** como produto ou entregável (código-fonte, testes, rotinas, scripts do produto, planilhas, documentos, relatórios do produto, arquivos de configuração e assets) **DEVE** ser criado dentro da pasta `App/` na raiz do projeto.
+   - O conteúdo de `App/` deve ser **100% autocontido e independente do Harness**, de modo que a pasta `App/` possa ser copiada, compactada, publicada ou implantada isoladamente sem depender de nenhum arquivo da raiz do Harness.
+   - **Replicação obrigatória de recursos em comum**: mesmo que algum arquivo ou recurso já exista no Harness na raiz (por exemplo, `img/logobelov.png`, `.gitignore`, `README.md`, templates ou configurações), caso o produto precise dele, esse arquivo **DEVE ser replicado dentro de `App/`**. É **proibido** que arquivos dentro de `App/` referenciem caminhos relativos para fora de `App/` (como `../img/logobelov.png` ou `../specs/`).
+3. **Separação estrita**: código-fonte, testes, rotinas, planilhas, documentos do produto, dados ou arquivos temporários **NUNCA** ficam em `specs/` nem soltos na raiz do Harness (ficam em `App/`). Planejamento, tarefas ou logs do Harness **NUNCA** ficam dentro de `App/`.
+4. **Specs vs. Skills**: `specs/projeto/` descreve **O QUE É** este sistema/produto específico; manuais operacionais e processos reutilizáveis ficam em skills, não em `specs/projeto/`.
+5. **Log único**: o **único** log de atividades do projeto é `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (**um arquivo por mês**, agrupado por dia). É **proibido** criar logs paralelos (como `ProjectLog/`, `logs/*.md` ou arquivos de sessão) ou criar um arquivo HTML separado por dia.
+6. **Continuidade entre agentes (Gemini <-> Claude)**: todo o estado do trabalho vive nos arquivos de `specs/`, nunca apenas na conversa. Ao iniciar qualquer sessão no projeto, o agente deve:
    - Listar `specs/tarefas/pendentes/` verificando o campo `Status` de cada tarefa;
-   - Consultar os registros mais recentes em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html` (se existirem) para recuperar contexto recente;
+   - Consultar os registros mais recentes em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (se existirem) para recuperar contexto recente;
    - Ler `specs/projeto/projeto.md` quando precisar entender a arquitetura ou os contratos vigentes.
 
-### Modo de inicialização em projeto novo (ou instalação via prompt)
+### Modo de inicialização ou atualização em projeto destino (via Prompt ou manual)
 
-Se `specs/` ou qualquer uma de suas subpastas não existir no projeto destino (ou durante a instalação guiada via prompt no Claude/Gemini), o agente deve (mediante aprovação do usuário, conforme Seção 3):
+Sempre que esta skill for **instalada** em um projeto novo ou **atualizada** em um projeto existente (conforme Seção 3, mediante aprovação do usuário antes de alterar arquivos já preenchidos do projeto), o agente deve:
 
 1. Criar ou completar a árvore de `specs/` (sem sobrescrever arquivos já preenchidos):
    - `specs/projeto/` com `projeto.md`, `contratos.md`, `ambientes.md` e `decisoes.md` (copiados de `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/specs-template/projeto/` e adaptados ao projeto, sem segredos);
    - `specs/tarefas/pendentes/.gitkeep`;
    - `specs/tarefas/concluidas/.gitkeep`;
    - `specs/tarefas/registros/`.
-2. Copiar `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` para `specs/tarefas/registros/_modelo.html` (se ainda não existir) e copiar `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` para `img/logobelov.png` na raiz do projeto (se ainda não existir).
-3. Verificar `.gitignore` na raiz do projeto e adicionar (ou orientar a inclusão de):
+2. Garantir a pasta **`App/`** na raiz do projeto e realizar **análise obrigatória de separação Harness × Aplicação** (tanto na instalação quanto na atualização, seja no Claude ou no Gemini):
+   - Se `App/` não existir, criá-la (com `App/.gitkeep` apenas se continuar vazia);
+   - Se `App/` já existir com arquivos do produto, **nunca sobrescrever ou apagar** seu conteúdo;
+   - **Inventário e separação obrigatória da raiz:** analisar todos os arquivos e pastas existentes na raiz do projeto, separando o que pertence ao **Harness Belov Engenharia** (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`, `.claude/`, `specs/`, `img/logobelov.png`, `.gitignore` da raiz e metadados Git) do que pertence à **aplicação/produto em si** (código-fonte, testes, rotinas, scripts, planilhas, documentos, configurações/dependências e assets soltos na raiz);
+   - Apresentar ao usuário o mapeamento completo (`Manter na raiz [Harness]` × `Mover para App/` × `Replicar em App/` para itens em comum) para aprovação explícita antes de mover arquivos existentes; após aprovação, mover os arquivos da aplicação para `App/`, replicar itens em comum dentro de `App/`, revisar caminhos relativos internos e remover `App/.gitkeep` se `App/` receber arquivos reais.
+3. Atualizar `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` em `specs/tarefas/registros/_modelo.html` e `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` em `img/logobelov.png` na raiz do projeto.
+   - **Migração/consolidação obrigatória em atualizações:** inspecionar **todos** os `.html` existentes em `specs/tarefas/registros/` (exceto `_modelo.html`). Caso existam arquivos diários antigos (`*_YYYY-MM-DD.html` ou `YYYY-MM-DD.html`), arquivos mensais legados sem prefixo (`YYYY-MM.html`) ou arquivos `<NomeDaPastaRaiz>_YYYY-MM.html` com cabeçalho/logo antigos (sem `../../../img/logobelov.png`), migrar/consolidar todos os blocos `<section class="dia" id="dia-DD">` para `<NomeDaPastaRaiz>_YYYY-MM.html` baseado no `_modelo.html` atualizado (dia mais recente primeiro, atividade mais recente primeiro, sem duplicar dias e preservando 100% dos `data-tarefa`), removendo os arquivos antigos somente após confirmar que todos os `data-tarefa` foram preservados.
+   - **Isolamento da pasta temporária:** ao clonar o repositório da skill em `.tmp-belov-skill`, remover imediatamente `.tmp-belov-skill/specs` antes de qualquer cópia, garantindo que `specs/tarefas/pendentes/` (ou registros internos da skill) nunca sejam levados como sujeira para o projeto destino.
+4. Verificar `.gitignore` na raiz do projeto e adicionar (ou orientar a inclusão de):
    ```gitignore
    specs/tarefas/concluidas/*
    !specs/tarefas/concluidas/.gitkeep
    ```
-4. Verificar e organizar `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e eventuais subagentes (`.claude/agents/`, `.agent/agents/`) seguindo `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-agents.md`:
+5. **Verificar obrigatoriamente os três arquivos de agentes na raiz (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`)** e eventuais subagentes (`.claude/agents/`, `.agent/agents/`) — tanto na **instalação** quanto na **atualização** — seguindo `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-agents.md`:
    - **Nunca deletar** instruções pré-existentes em arquivos de agentes ou subagentes;
-   - Garantir `AGENTS.md` na raiz como fonte única de verdade, com `CLAUDE.md` e `GEMINI.md` na raiz devidamente linkados ao `AGENTS.md` e referenciando esta skill.
+   - Garantir que os **três arquivos** existam na raiz (`AGENTS.md` como fonte única de verdade + `CLAUDE.md` e `GEMINI.md` devidamente linkados ao `AGENTS.md`), contendo explicitamente:
+     - O entendimento de que a estrutura na raiz é o **Harness criado pela Belov Engenharia** para padronizar aplicações, rotinas, planilhas, documentos ou qualquer tarefa usando Gemini ou Claude;
+     - A regra obrigatória de que **tudo o que for gerado pela IA deve ficar dentro de `App/`**, de forma 100% independente do Harness (replicando dentro de `App/` qualquer arquivo em comum com o Harness);
+     - A referência à skill `Belov_skill_specs-gestao-tarefas` e à pasta `specs/`.
 
 ---
 
@@ -170,32 +196,33 @@ Executar **SEMPRE uma tarefa por vez**, do Passo 1 ao Passo 6. Só avançar para
 2. **Entrega parcial bloqueada por terceiros**: marcar `Status: Bloqueada — <motivo>`, registrar a entrega parcial no Passo 5 e **NÃO mover** a tarefa no Passo 6.
 3. **Novos próximos passos descobertos**: criar novos arquivos `.md` em `specs/tarefas/pendentes/` com timestamp atual do sistema, `Status: A fazer` e `Aprovação: Pendente`.
 
-### PASSO 5 — Registro de auditoria (`specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html`)
+### PASSO 5 — Registro de auditoria mensal (`specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html`)
 
 1. **Obter dados reais do sistema operacional (nunca inventar)**:
    - **Dia e dia da semana em português** (ex.: `23 - quarta-feira`):
      - PowerShell: `(Get-Date).ToString('dd - dddd', [cultureinfo]'pt-BR')`
      - Bash: obter `date "+%d"` e mapear `date "+%u"` (`1`=segunda-feira, `2`=terça-feira, `3`=quarta-feira, `4`=quinta-feira, `5`=sexta-feira, `6`=sábado, `7`=domingo).
-   - **Hora atual (`HH:mm`), data (`YYYY-MM-DD`) e data por extenso** (ex.: `23 de dezembro de 2026`):
-     - PowerShell: `Get-Date -Format "HH:mm"`, `Get-Date -Format "yyyy-MM-dd"`, `(Get-Date).ToString("dd 'de' MMMM 'de' yyyy", [cultureinfo]'pt-BR')`
-     - Bash: `date "+%H:%M"`, `date "+%Y-%m-%d"` e mapear o número do mês (`01`=janeiro ... `12`=dezembro) para `<DD> de <mês> de <YYYY>`.
+   - **Hora atual (`HH:mm`), mês (`YYYY-MM`) e mês por extenso** (ex.: `Dezembro de 2026`):
+     - PowerShell: `Get-Date -Format "HH:mm"`, `Get-Date -Format "yyyy-MM"`, `(Get-Culture).TextInfo.ToTitleCase((Get-Date).ToString("MMMM 'de' yyyy", [cultureinfo]'pt-BR'))` (ou capitalizar a primeira letra do mês, ex.: `Dezembro de 2026`).
+     - Bash: `date "+%H:%M"`, `date "+%Y-%m"` e mapear o número do mês (`01`=Janeiro ... `12`=Dezembro) para `<Mês> de <YYYY>`.
    - **Usuário Git**: executar `git config user.name`. Se estiver vazio, **perguntar ao usuário** qual nome usar e orientar `git config --global user.name "Nome Sobrenome"` (**nunca alterar `git config` por conta própria**).
    - **Nome da pasta raiz do projeto**:
      - PowerShell: `Split-Path -Leaf (Get-Location)`
      - Bash: `basename "$PWD"`
 
-2. **Criar ou alinhar `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html`**:
+2. **Criar ou alinhar `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (um arquivo por mês, agrupado por dia)**:
    - Garantir que `img/logobelov.png` exista na raiz do projeto (caso não exista, copiar de `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png`).
-   - Se o arquivo do dia (`<NomeDaPastaRaiz>_YYYY-MM-DD.html`) **não existir**:
-     - Copiar `specs/tarefas/registros/_modelo.html` (ou `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` se `_modelo.html` ainda não estiver em `specs/tarefas/registros/`) para `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html`.
-     - Substituir `AAAA-MM-DD` pela data (`YYYY-MM-DD`), `DD de MÊS de AAAA` pela data por extenso e `NOME_DA_PASTA_RAIZ` pelo nome real da pasta raiz do projeto, mantendo exatamente a logo `../../../img/logobelov.png` no cabeçalho e:
+   - **Regra mensal obrigatória:** nunca criar um arquivo por dia (`YYYY-MM-DD`). Todas as atividades do mesmo mês ficam agrupadas no único arquivo `<NomeDaPastaRaiz>_YYYY-MM.html`.
+   - Se o arquivo do mês (`<NomeDaPastaRaiz>_YYYY-MM.html`) **não existir**:
+     - Copiar `specs/tarefas/registros/_modelo.html` (ou `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` se `_modelo.html` ainda não estiver em `specs/tarefas/registros/`) para `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html`.
+     - Substituir `AAAA-MM` pelo mês (`YYYY-MM`), `MÊS de AAAA` pelo mês por extenso (ex.: `Dezembro de 2026`) e `NOME_DA_PASTA_RAIZ` pelo nome real da pasta raiz do projeto, mantendo exatamente a logo `../../../img/logobelov.png` no cabeçalho e:
        ```html
-       <title>Registros de Atividades - <NomeDaPastaRaiz> — AAAA-MM-DD</title>
+       <title>Registros de Atividades - <NomeDaPastaRaiz> — AAAA-MM</title>
        <h1>Registros de Atividades - <NomeDaPastaRaiz></h1>
        ```
      - Apagar o bloco de `EXEMPLO` comentado do template.
-   - Se o arquivo do dia **já existir**:
-     - Conferir e alinhar `<title>`, `<h1>` e a logo `../../../img/logobelov.png` no cabeçalho.
+   - Se o arquivo do mês **já existir**:
+     - Reaproveitar o mesmo arquivo do mês, conferir `<title>`, `<h1>` e a logo `../../../img/logobelov.png` no cabeçalho, e **agrupar** a nova entrada no `<section class="dia" id="dia-DD">` correspondente (criando o bloco do dia se ainda não existir, ou inserindo no topo do bloco do dia existente).
 
 3. **Inserir a atividade respeitando a estrutura HTML obrigatória**:
    - Separado por dia, **dia mais recente PRIMEIRO**, em bloco colapsável `<section class="dia" id="dia-DD">` contendo `<details class="dia-cartao">`. **Nunca duplicar** a `<section>` de um dia já existente.
@@ -265,10 +292,10 @@ Regras obrigatórias (detalhes completos e scripts de referência em `.agent/ski
   specs/tarefas/concluidas/*
   !specs/tarefas/concluidas/.gitkeep
   ```
-- **Commit / Push seguro**:
+- **Commit / Push seguro (SEMPRE limpar `specs/tarefas/concluidas/` no commit)**:
   - Bloquear se houver qualquer `.md` em `specs/tarefas/pendentes/` com `Status: Concluída`;
   - Bloquear se houver qualquer `.md` em `specs/tarefas/concluidas/` sem correspondência exata de `data-tarefa="<nome-sem-md>"` em `specs/tarefas/registros/*.html`;
-  - Somente após confirmar o registro em HTML, apagar os `.md` registrados de `specs/tarefas/concluidas/` (preservando `.gitkeep`) e informar ao usuário exatamente quais foram apagados;
+  - **Obrigatório em todo commit:** após confirmar o registro em HTML, **deletar sempre** todos os `.md` registrados de `specs/tarefas/concluidas/` (preservando `specs/tarefas/concluidas/.gitkeep`) e informar ao usuário exatamente quais arquivos foram apagados;
   - Bloquear arquivos sensíveis ou proibidos no staging/commit (`.env`, `.pem`, `.key`, `.pfx`, `.p12`, `venv/`, `ProjectLog/`) e **nunca** usar `git push --force`.
 - **Pull seguro**:
   - **Nunca** usar `git reset --hard`; usar `git fetch --prune` e `git pull --ff-only`;
@@ -285,7 +312,8 @@ Sempre que o usuário solicitar auditar, revisar ou validar a saúde de `specs/`
    - Todo arquivo possui campos `Aprovação` e `Status` válidos;
    - Nenhuma tarefa com `Status: Concluída` foi esquecida em `pendentes/`.
 2. **Vínculo `concluidas/` <-> `registros/`**:
-   - Todo arquivo `.md` em `specs/tarefas/concluidas/` possui entrada correspondente com `data-tarefa="<nome-sem-md>"` exato em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html` (ou `specs/tarefas/registros/*.html`).
+   - Todo arquivo `.md` em `specs/tarefas/concluidas/` possui entrada correspondente com `data-tarefa="<nome-sem-md>"` exato em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (ou `specs/tarefas/registros/*.html`).
+   - Confirmar que os registros seguem o padrão **mensal** `<NomeDaPastaRaiz>_YYYY-MM.html` (sem fragmentação em arquivos diários `*_YYYY-MM-DD.html`).
    - Conferir se `.gitignore` contém `specs/tarefas/concluidas/*` e `!specs/tarefas/concluidas/.gitkeep` e se `img/logobelov.png` existe na raiz do projeto.
 3. **Segurança e privacidade (LGPD)**:
    - Varredura em todo `specs/` por segredos, tokens, API Keys, strings de conexão, IPs/hosts internos ou dados sensíveis reais. Se encontrado, remover imediatamente e avisar o usuário.
@@ -293,3 +321,7 @@ Sempre que o usuário solicitar auditar, revisar ou validar a saúde de `specs/`
    - Confirmar que não existem logs paralelos fora de `specs/tarefas/registros/` (ex.: `ProjectLog/`, `logs/*.md` ou arquivos avulsos de sessão).
 5. **Coerência Spec-Driven (`specs/projeto/`)**:
    - Verificar se `projeto.md`, `contratos.md`, `ambientes.md` e `decisoes.md` refletem a estrutura real atual do projeto e não possuem lacunas ou contradições evidentes.
+6. **Harness Belov Engenharia, 3 arquivos de agentes na raiz e isolamento em `App/`**:
+   - Confirmar a existência e o alinhamento dos **três arquivos de agentes na raiz** (`AGENTS.md`, `CLAUDE.md` e `GEMINI.md`), garantindo que documentem o Harness Belov Engenharia e o isolamento em `App/`;
+   - Confirmar a existência da pasta `App/` na raiz (em projetos consumidores);
+   - Verificar se não há arquivos de produto gerados pela IA soltos na raiz do Harness nem arquivos dentro de `App/` referenciando recursos externos de fora de `App/` (recursos em comum com o Harness devem estar replicados dentro de `App/`).

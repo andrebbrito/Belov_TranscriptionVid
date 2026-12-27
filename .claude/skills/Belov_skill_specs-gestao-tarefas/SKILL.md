@@ -1,6 +1,6 @@
 ---
 name: Belov_skill_specs-gestao-tarefas
-description: Padroniza a gestão de especificações (specs/projeto/) e fila ordenada de tarefas (specs/tarefas/) em projetos de qualquer linguagem ou framework, com protocolo obrigatório Planejar -> Aprovar -> Executar, registro de auditoria em HTML (specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html) com logo Belov (img/logobelov.png), limpeza segura integrada ao Git e continuidade entre múltiplos agentes (Gemini e Claude). Deve ser ativada sempre que o usuário solicitar planejar, criar, listar, priorizar, aprovar, executar ou concluir tarefas em specs/, inicializar a estrutura specs/ em um projeto, atualizar especificações em specs/projeto/, registrar atividades no HTML, sincronizar ou limpar specs/tarefas/concluidas/ no Git, ou auditar a consistência de specs/.
+description: Padroniza o Harness criado pela Belov Engenharia na raiz do projeto para desenvolvimento de aplicações, rotinas, planilhas, documentos ou qualquer tarefa com Gemini ou Claude — abrangendo verificação obrigatória dos três arquivos de agentes na raiz (AGENTS.md, CLAUDE.md, GEMINI.md) na instalação e atualização, isolamento autocontido de todo produto gerado pela IA na pasta App/ (independente do Harness, replicando itens em comum), gestão de especificações (specs/projeto/), fila ordenada de tarefas (specs/tarefas/), protocolo obrigatório Planejar -> Aprovar -> Executar, registro mensal de auditoria em HTML (specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html) com logo Belov (img/logobelov.png) e limpeza segura integrada ao Git. Deve ser ativada sempre que o usuário solicitar planejar, criar, listar, priorizar, aprovar, executar ou concluir tarefas em specs/, inicializar ou atualizar o Harness e a estrutura specs/ e App/ em um projeto, atualizar especificações em specs/projeto/, registrar atividades no HTML, sincronizar ou limpar specs/tarefas/concluidas/ no Git, ou auditar a consistência de specs/ e do Harness.
 ---
 
 # Belov_skill_specs-gestao-tarefas (Ponteiro Claude Code)
@@ -23,6 +23,8 @@ Utilize também os recursos e referências oficiais localizados na mesma pasta d
 - `.agent/skills/Belov_skill_specs-gestao-tarefas/references/integracao-git.md`
 
 Siga rigorosamente todas as diretrizes descritas na fonte única, incluindo:
+- Conceito de **Harness Belov Engenharia** na raiz com verificação obrigatória dos três arquivos de agentes (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) na instalação e na atualização;
+- Isolamento total e independente de todo produto gerado pela IA na pasta `App/` (replicando dentro de `App/` mesmo arquivos em comum com o Harness);
 - Protocolo `Planejar -> Aprovar -> Executar` (aguardar aprovação explícita `"Posso executar?"`);
 - Regras de segurança e privacidade (zero segredos/LGPD em `specs/`);
-- Ciclo de execução de 6 passos (uma tarefa por vez) e registro em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM-DD.html` com logo `img/logobelov.png`.
+- Ciclo de execução de 6 passos (uma tarefa por vez), registro mensal em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (agrupado por dia) com logo `img/logobelov.png` e exclusão obrigatória de `specs/tarefas/concluidas/*.md` a cada commit validado.

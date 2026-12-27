@@ -1,2 +1,27 @@
+# Tarefas concluídas aguardando sincronização Git (histórico oficial fica em specs/tarefas/registros/)
 specs/tarefas/concluidas/*
 !specs/tarefas/concluidas/.gitkeep
+
+# Dependências e build
+node_modules/
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Ambiente (nunca versionar segredos)
+.env
+.env.*
+!.env.example
+
+# Banco local e mídia
+**/prisma/*.db
+**/prisma/*.db-journal
+storage/
+
+# Sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*

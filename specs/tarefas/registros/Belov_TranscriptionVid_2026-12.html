@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registros de Atividades - Belov_TranscriptionVid — 2026-12</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f7;
+      --border: #d8dee6;
+      --text: #1f2937;
+      --text-muted: #5b6676;
+      --accent: #2563eb;
+      --accent-soft: #e8f0fe;
+      --recente-bg: #dcfce7;
+      --recente-text: #166534;
+      --recente-border: #86efac;
+      --gemini-bg: #e8f0fe;
+      --gemini-text: #1a56db;
+      --gemini-border: #bfdbfe;
+      --claude-bg: #fff3e6;
+      --claude-text: #c2410c;
+      --claude-border: #fed7aa;
+      --outro-bg: #eef2f6;
+      --outro-text: #475569;
+      --outro-border: #cbd5e1;
+      --usuario-bg: #f3f4f6;
+      --usuario-text: #374151;
+      --usuario-border: #d1d5db;
+      --code-bg: #eef2f7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141c;
+        --surface: #171e29;
+        --surface-alt: #1f2937;
+        --border: #2c3849;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --recente-bg: rgba(34, 197, 94, 0.16);
+        --recente-text: #86efac;
+        --recente-border: rgba(134, 239, 172, 0.35);
+        --gemini-bg: rgba(59, 130, 246, 0.18);
+        --gemini-text: #93c5fd;
+        --gemini-border: rgba(147, 197, 253, 0.35);
+        --claude-bg: rgba(249, 115, 22, 0.18);
+        --claude-text: #fdba74;
+        --claude-border: rgba(253, 186, 116, 0.35);
+        --outro-bg: rgba(148, 163, 184, 0.16);
+        --outro-text: #cbd5e1;
+        --outro-border: rgba(203, 213, 225, 0.3);
+        --usuario-bg: rgba(156, 163, 175, 0.14);
+        --usuario-text: #d1d5db;
+        --usuario-border: rgba(209, 213, 219, 0.25);
+        --code-bg: #222c3c;
+        --shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header.cabecalho {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cabecalho-marca {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cabecalho-logo {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .cabecalho-logo {
+        background: rgba(255, 255, 255, 0.92);
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+    }
+
+    .cabecalho-info h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .cabecalho-subtitulo {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-mes {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .acoes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button#toggle-tudo {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button#toggle-tudo:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main#dias {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    section.dia {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    section.dia.recente {
+      border-color: var(--recente-border);
+    }
+
+    details.dia-cartao > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      background: var(--surface);
+      user-select: none;
+    }
+
+    details.dia-cartao > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.dia-cartao[open] > summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .dia-esquerda {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dia-chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+    }
+
+    details.dia-cartao[open] > summary .dia-chevron {
+      transform: rotate(90deg);
+    }
+
+    .dia-titulo {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .selo-recente {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--recente-bg);
+      color: var(--recente-text);
+      border: 1px solid var(--recente-border);
+    }
+
+    .dia-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta-pill.ia-gemini {
+      background: var(--gemini-bg);
+      color: var(--gemini-text);
+      border-color: var(--gemini-border);
+    }
+
+    .meta-pill.ia-claude {
+      background: var(--claude-bg);
+      color: var(--claude-text);
+      border-color: var(--claude-border);
+    }
+
+    .meta-pill.ia-outro {
+      background: var(--outro-bg);
+      color: var(--outro-text);
+      border-color: var(--outro-border);
+    }
+
+    .dia-conteudo {
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.atividade {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.atividade > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      font-size: 0.92rem;
+    }
+
+    details.atividade > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.atividade > summary::before {
+      content: "▸";
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+
+    details.atividade[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    details.atividade[open] > summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .hora {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .hora.sem-hora {
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      font-weight: 600;
+    }
+
+    .titulo {
+      font-weight: 600;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .selos {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .llm,
+    .usuario {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .llm {
+      background: var(--outro-bg);
+      color: var(--outro-text);
+      border-color: var(--outro-border);
+    }
+
+    .llm.ia-gemini {
+      background: var(--gemini-bg);
+      color: var(--gemini-text);
+      border-color: var(--gemini-border);
+    }
+
+    .llm.ia-claude {
+      background: var(--claude-bg);
+      color: var(--claude-text);
+      border-color: var(--claude-border);
+    }
+
+    .usuario {
+      background: var(--usuario-bg);
+      color: var(--usuario-text);
+      border-color: var(--usuario-border);
+    }
+
+    .icone-ia {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    details.atividade ul {
+      margin: 0;
+      padding: 12px 18px 14px 32px;
+      font-size: 0.9rem;
+    }
+
+    details.atividade li + li {
+      margin-top: 5px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .vazio {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 10px 36px;
+      }
+
+      header.cabecalho {
+        padding: 16px;
+      }
+
+      .cabecalho-logo {
+        height: 28px;
+      }
+
+      .cabecalho-info h1 {
+        font-size: 1.18rem;
+      }
+
+      .selos {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="cabecalho">
+      <div class="cabecalho-marca">
+        <img class="cabecalho-logo" src="../../../img/logobelov.png" alt="Logo Belov">
+        <div class="cabecalho-info">
+          <h1>Registros de Atividades - Belov_TranscriptionVid</h1>
+          <p class="cabecalho-subtitulo">
+            <span>Dezembro de 2026</span>
+            <span class="badge-mes">2026-12</span>
+          </p>
+        </div>
+      </div>
+      <div class="acoes">
+        <button id="toggle-tudo" type="button" aria-expanded="false">Expandir tudo</button>
+      </div>
+    </header>
+
+    <main id="dias">
+      <!-- DIAS: inserir novo dia logo abaixo desta linha (mais recente primeiro) -->
+      <section class="dia" id="dia-27">
+        <details class="dia-cartao">
+          <summary>
+            <span class="dia-titulo">27 - domingo</span>
+            <span class="dia-meta"></span>
+          </summary>
+          <div class="dia-conteudo">
+            <!-- ATIVIDADES 27: inserir nova atividade logo abaixo desta linha -->
+            <details class="atividade" data-tarefa="20261227 - 17-48 - 05-fase-4-ia-resumo-chat-e-downloader-midia" data-duracao="11">
+              <summary><span class="hora">20:29</span><span class="titulo">20261227 - 17-48 — Fase 4: IA (Resumo estruturado e Chat) e Downloader de mídia com expiração de 7 dias</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Camada de IA multi-provider (<code>ai.interface.ts</code>, <code>ai.factory.ts</code>, <code>providers.ts</code> com OpenAI, Gemini e mock); tradução migrada para a mesma abstração. Resumo estruturado nos estilos <code>SIMPLE</code>, <code>BY_SPEAKER</code> e <code>BY_FILE_TYPE</code> (tópicos, pontos-chave, próximos passos, seções) com validação Zod do JSON e map-reduce para transcrições longas; persistência em <code>Summary</code> (upsert por estilo).</li>
+                <li>Chat com grounding estrito: trechos numerados <code>[#n MM:SS]</code>, instrução de responder só com base na transcrição, citações clicáveis na UI, histórico persistido em <code>ChatMessage</code> e ações Copiar, Regenerar e Fixar ao texto original (trecho citado ou mais relevante). Barra "Use suas gravações com IA" no Dashboard com busca na biblioteca e fontes que abrem o Workspace no ponto exato (<code>?t=</code>). Mock extrativo e determinístico (ADR-005).</li>
+                <li>Downloader <code>/downloader</code>: análise da URL (metadados, thumbnail, resoluções MP4 até a maior disponível e MP3), jobs assíncronos com progresso, <code>expiresAt = createdAt + 7 dias</code>, download, remoção, recuperação após reinício, limpeza com throttling em <code>GET /api/downloads</code> e via <code>npm run cleanup:downloads</code> (marca <code>EXPIRED</code> mantendo histórico); widget Lista de Downloads em tempo real.</li>
+                <li>Arquivos criados/alterados: <code>App/src/services/ai/{ai.interface,ai.factory,providers,transcript-context,summary.service,chat.service,translation.service}.ts</code>, <code>App/src/services/downloader/{download.service,ytdlp.service}.ts</code>, <code>App/src/models/{chatMessage,downloadJob,transcriptSegment}.model.ts</code>, <code>App/src/lib/validators/{ai,download}.ts</code>, <code>App/src/lib/constants.ts</code>, <code>App/src/controllers/{ai,download}.controller.ts</code>, <code>App/src/app/api/media/[id]/{summary,chat}/**</code>, <code>App/src/app/api/library/ask/route.ts</code>, <code>App/src/app/api/downloads/**</code>, <code>App/src/app/{files/[id],downloader}/page.tsx</code>, <code>App/src/components/workspace/{Workspace,MediaPlayer,SummaryPanel,ChatPanel}.tsx</code>, <code>App/src/components/dashboard/{DashboardView,LibraryAskBar}.tsx</code>, <code>App/src/components/downloader/DownloaderView.tsx</code>, <code>App/src/components/layout/DownloadsWidget.tsx</code>, <code>App/scripts/cleanup-downloads.ts</code>, <code>App/package.json</code>, <code>App/tests/{services/ai,services/download,controllers/ai-download.controllers}.test.ts</code>, <code>specs/projeto/{projeto,contratos,decisoes}.md</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK (0 problemas); <code>npm test</code> 133/133 aprovados (15 arquivos); <code>npm run build</code> OK. E2E no servidor de produção (IA mock): 3 estilos de resumo gerados e persistidos, chat com resposta citada, regeneração, fixação ao trecho, resposta "não contém" para pergunta fora do conteúdo, pergunta à biblioteca com fonte, exportação com Resumo da IA, <code>npm run cleanup:downloads</code> OK. Download real NÃO executado: o binário <code>yt-dlp</code> não está instalado nesta máquina (a API retornou 422 com orientação para instalar/configurar <code>YTDLP_PATH</code>); fluxo de job, progresso, expiração e limpeza validado com downloader simulado nos testes. Dados de teste E2E removidos do banco local.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 17-48 - 04-fase-3-workspace-transcricao-exportacao-compartilhamento" data-duracao="9">
+              <summary><span class="hora">20:18</span><span class="titulo">20261227 - 17-48 — Fase 3: Workspace da transcrição, edição, exportação avançada e compartilhamento</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Workspace <code>/files/[id]</code> com player de áudio/vídeo alimentado por streaming HTTP <code>Range</code> (<code>206 Partial Content</code>/<code>416</code>), clique no timestamp posicionando o player, destaque e acompanhamento do segmento ativo, edição inline de trechos e renomeação de falantes em lote; atualização automática da página enquanto a transcrição está em andamento.</li>
+                <li>Exportação em <code>.docx</code> (<code>docx</code>), <code>.pdf</code> (<code>pdf-lib</code>, com substituição segura de caracteres fora do WinAnsi), <code>.txt</code>, <code>.md</code>, <code>.srt</code> e <code>.vtt</code> respeitando <em>Marcadores de Tempo</em>, <em>ID do Falante</em>, <em>Resumo da IA</em> e <em>Versão Traduzida</em>; <code>.xml</code>/<code>.fcpxml</code> previstos na interface (retornam 400); download da mídia original.</li>
+                <li>Compartilhamento: geração/reaproveitamento/revogação de <code>shareToken</code> (apenas mídias concluídas), modal com <em>COPIAR LINK</em> e página pública <code>/share/[token]</code> somente leitura, sem Sidebar/widget e sem ações de edição; API pública expõe apenas <code>PublicMediaDTO</code>.</li>
+                <li>Arquivos criados/alterados: <code>App/package.json</code> (<code>docx</code>, <code>pdf-lib</code>), <code>App/src/lib/{dto,range}.ts</code>, <code>App/src/lib/validators/transcript.ts</code>, <code>App/src/models/{mediaFile,transcriptSegment,summary}.model.ts</code>, <code>App/src/services/media/stream.service.ts</code>, <code>App/src/services/export/*.ts</code>, <code>App/src/controllers/{transcript,export,share}.controller.ts</code>, <code>App/src/app/api/media/[id]/{stream,file,export,transcript,speakers,share}/route.ts</code>, <code>App/src/app/api/transcripts/[segmentId]/route.ts</code>, <code>App/src/app/api/share/[token]/{route.ts,stream/route.ts}</code>, <code>App/src/app/files/[id]/page.tsx</code>, <code>App/src/app/share/[token]/page.tsx</code>, <code>App/src/app/layout.tsx</code>, <code>App/src/components/layout/AppChrome.tsx</code>, <code>App/src/components/workspace/*.tsx</code>, <code>App/tests/{lib/range,services/export,controllers/workspace.controllers}.test.ts</code>, <code>specs/projeto/projeto.md</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK (0 problemas); <code>npm test</code> 104/104 aprovados (12 arquivos); <code>npm run build</code> OK. Teste E2E no servidor de produção: upload → transcrição mock → <code>Range bytes=100-199</code> retornou 206, edição de trecho (UTF-8) e renomeação de falante persistidas, 6 formatos exportados com 200 (docx inicia com <code>PK</code>, pdf com <code>%PDF-</code>), link público 200 e 404 após revogação.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 17-48 - 03-fase-2-ingestao-midia-e-pipeline-transcricao" data-duracao="6">
+              <summary><span class="hora">20:05</span><span class="titulo">20261227 - 17-48 — Fase 2: Ingestão de mídia (Upload, Link, Microfone) e pipeline de transcrição</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Ingestão real e pipeline assíncrono implementados dentro de <code>App/</code>: armazenamento local organizado (<code>storage/media/</code>, <code>storage/downloads/</code>, <code>storage/tmp/</code>) com sanitização de nomes, validação de MIME/extensão e limite de upload em <code>App/src/lib/storage.ts</code>.</li>
+                <li>Serviços de mídia, URL, tradução e transcrição (Strategy/Provider): <code>ffmpeg.service.ts</code> (probe e conversão WAV mono 16 kHz), <code>ytdlp.service.ts</code> (YouTube, X, TikTok, Instagram), <code>translation.service.ts</code> (<code>openai</code>, <code>gemini</code>, <code>mock</code>) e <code>services/transcription/</code> (<code>deepgram</code>, <code>assemblyai</code>, <code>local</code>, <code>mock</code>, <code>transcription.factory.ts</code>, <code>pipeline.service.ts</code>).</li>
+                <li>Models, Controllers e Route Handlers: <code>transcriptSegment.model.ts</code>, <code>POST /api/media/upload</code> (202), <code>POST /api/media/from-url</code> (202), <code>POST /api/media/[id]/transcribe</code> (202) e <code>GET /api/media/[id]/status</code> (200).</li>
+                <li>UI atualizada: gravador ao vivo com <code>MediaRecorder</code>, medidor de áudio e cronômetro em <code>/recorder</code> e na aba Microfone do Dashboard; modal de configurações enviando upload/URL reais; polling controlado na tabela de arquivos (<code>FilesBrowser.tsx</code>) para acompanhar <code>QUEUED</code>, <code>PROCESSING</code>, <code>COMPLETED</code> e <code>ERROR</code>.</li>
+                <li>Arquivos criados/alterados: <code>specs/projeto/projeto.md</code>, <code>App/package.json</code>, <code>App/next.config.ts</code>, <code>App/src/lib/{env,storage,http,dto,api-client}.ts</code>, <code>App/src/lib/validators/media.ts</code>, <code>App/src/models/{mediaFile,transcriptSegment}.model.ts</code>, <code>App/src/services/media/ffmpeg.service.ts</code>, <code>App/src/services/downloader/ytdlp.service.ts</code>, <code>App/src/services/ai/translation.service.ts</code>, <code>App/src/services/transcription/*.ts</code>, <code>App/src/controllers/media.controller.ts</code>, <code>App/src/app/api/media/{upload,from-url}/route.ts</code>, <code>App/src/app/api/media/[id]/{transcribe,status}/route.ts</code>, <code>App/src/components/media/{Recorder,TranscriptionSettingsModal}.tsx</code>, <code>App/src/components/dashboard/{MediaIngest,FilesBrowser}.tsx</code>, <code>App/src/app/recorder/page.tsx</code>, <code>App/tests/**</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK (0 problemas); <code>npm test</code> 83/83 testes aprovados (9 arquivos); <code>npm run build</code> OK sem avisos.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 17-48 - 02-fase-1-setup-mvc-prisma-dashboard" data-duracao="15">
+              <summary><span class="hora">18:14</span><span class="titulo">20261227 - 17-48 — Fase 1: Setup Next.js MVC, Prisma/SQLite e Dashboard estilo Clipto</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Fundação full-stack criada: Next.js 16 (App Router, TypeScript, Tailwind 4), Prisma 6.19 + SQLite com as 8 tabelas do contrato, seed com 6 coleções e 7 tags padrão, ESLint (flat config) e Vitest.</li>
+                <li>Camadas MVC: Models em <code>src/models/</code> (único acesso ao Prisma, retornam DTOs), Controllers em <code>src/controllers/</code> (Zod + envelope padrão, mapeamento P2002→409, P2025→404, P2003→400) e Route Handlers enxutos em <code>src/app/api/</code> (dashboard, collections, collections/[id], media, media/[id], tags, downloads).</li>
+                <li>Views: Sidebar com logo e Pesquisa Global <code>Ctrl+K</code>, Dashboard (barra de IA "Em breve", 11 atalhos Começar, Coleções recentes com CRUD, Dropzone Upload/Link/Microfone, filtro por tags, tabela de arquivos com Ver/Renomear/Excluir), Modal de Configurações de Transcrição, Widget Lista de Downloads e páginas-base <code>/files</code>, <code>/files/[id]</code>, <code>/collections</code>, <code>/collections/[id]</code>, <code>/recorder</code>, <code>/downloader</code>, <code>/integrations</code>.</li>
+                <li>Specs atualizadas: <code>contratos.md</code> (corpo do <code>POST /api/media</code>), <code>projeto.md</code> (árvore de <code>src/lib/</code> e comportamento da Fase 1) e <code>ambientes.md</code> (versões fixadas).</li>
+                <li>Arquivos criados/alterados: <code>package.json</code>, <code>tsconfig.json</code>, <code>next.config.ts</code>, <code>postcss.config.mjs</code>, <code>eslint.config.mjs</code>, <code>vitest.config.ts</code>, <code>.env.example</code>, <code>.gitignore</code>, <code>prisma/schema.prisma</code>, <code>prisma/seed.ts</code>, <code>public/logobelov.png</code>, <code>src/**</code> (54 arquivos), <code>tests/**</code> (8 arquivos), <code>specs/projeto/*.md</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK (0 problemas); <code>npm test</code> 64/64 testes aprovados; <code>npm run build</code> OK sem avisos; <code>prisma db push</code> + <code>db:seed</code> OK; teste E2E no servidor de produção: todas as páginas 200, CRUD de coleções e mídias, busca, filtro por tag, 409/400/404 conforme contrato e UTF-8 validado.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 17-48 - 01-specs-arquitetura-e-contratos">
+              <summary><span class="hora">17:56</span><span class="titulo">20261227 - 17-48 — Documentar arquitetura MVC, schema e contratos em specs/projeto/</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Especificação completa do Belov TranscriptionVid consolidada: visão do produto (UX inspirada no Clipto), arquitetura Next.js App Router em camada única com MVC + Services, árvore de pastas, módulos das Fases 1 a 4 e comandos <code>npm run dev/build/lint/test/typecheck</code>.</li>
+                <li>Contratos: envelope de resposta/erros, tabela com 37 rotas em <code>src/app/api/</code>, schema Prisma/SQLite (<code>Collection</code>, <code>Tag</code>, <code>MediaFile</code>, <code>MediaFileTag</code>, <code>TranscriptSegment</code>, <code>Summary</code>, <code>ChatMessage</code>, <code>DownloadJob</code>), DTOs e interfaces <code>TranscriptionProvider</code>, <code>AiProvider</code>, <code>MediaDownloader</code> e <code>ExportGenerator</code>.</li>
+                <li>Ambientes: Node.js 20+, SQLite, FFmpeg, yt-dlp e tabela de variáveis <code>.env.example</code> somente com marcadores (<code>&lt;sua-chave&gt;</code>); ADR-002 (Next.js MVC), ADR-003 (Prisma + SQLite) e ADR-004 (Strategy de transcrição, Deepgram recomendado).</li>
+                <li>Arquivos criados/alterados: <code>specs/projeto/projeto.md</code>, <code>specs/projeto/contratos.md</code>, <code>specs/projeto/ambientes.md</code>, <code>specs/projeto/decisoes.md</code></li>
+                <li>Resultado: varredura de segredos em <code>specs/</code> sem achados; todas as rotas, entidades e variáveis citadas nas tarefas 02 a 05 conferidas nos documentos; 4 ADRs presentes. Tarefa documental — sem testes de código aplicáveis.</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MAX_INTERVALO_MIN = 720;
+
+      var SVG_CHEVRON =
+        '<svg class="dia-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+        '<path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
+
+      var SVG_GEMINI =
+        '<svg class="icone-ia" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/>' +
+        '</svg>';
+
+      var SVG_CLAUDE =
+        '<svg class="icone-ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+        '<line x1="12" y1="2.5" x2="12" y2="21.5"/>' +
+        '<line x1="2.5" y1="12" x2="21.5" y2="12"/>' +
+        '<line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/>' +
+        '<line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/>' +
+        '</svg>';
+
+      var SVG_OUTRO =
+        '<svg class="icone-ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="4.5"/>' +
+        '<path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' +
+        '</svg>';
+
+      function classificarIA(texto) {
+        var t = (texto || "").toLowerCase();
+        if (t.indexOf("gemini") !== -1) return "gemini";
+        if (t.indexOf("claude") !== -1) return "claude";
+        return "outro";
+      }
+
+      function iconeParaIA(tipo) {
+        if (tipo === "gemini") return SVG_GEMINI;
+        if (tipo === "claude") return SVG_CLAUDE;
+        return SVG_OUTRO;
+      }
+
+      function parseHoraMinutos(str) {
+        var m = /^\s*(\d{2})[:\-](\d{2})\s*$/.exec(str || "");
+        if (!m) return null;
+        var h = parseInt(m[1], 10);
+        var min = parseInt(m[2], 10);
+        if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+        return h * 60 + min;
+      }
+
+      function parseInicioDeTarefa(dataTarefa) {
+        var m = /^\s*\d{8}\s*-\s*(\d{2})-(\d{2})\b/.exec(dataTarefa || "");
+        if (!m) return null;
+        var h = parseInt(m[1], 10);
+        var min = parseInt(m[2], 10);
+        if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+        return h * 60 + min;
+      }
+
+      function somarIntervalosFundidos(intervalos) {
+        if (!intervalos.length) return 0;
+        var ordenados = intervalos.slice().sort(function (a, b) {
+          return a[0] - b[0] || a[1] - b[1];
+        });
+        var fundidos = [ordenados[0].slice()];
+        for (var i = 1; i < ordenados.length; i++) {
+          var atual = ordenados[i];
+          var ultimo = fundidos[fundidos.length - 1];
+          if (atual[0] <= ultimo[1]) {
+            if (atual[1] > ultimo[1]) ultimo[1] = atual[1];
+          } else {
+            fundidos.push(atual.slice());
+          }
+        }
+        var total = 0;
+        for (var j = 0; j < fundidos.length; j++) {
+          total += fundidos[j][1] - fundidos[j][0];
+        }
+        return total;
+      }
+
+      function formatarDuracao(minutos) {
+        if (minutos <= 0) return "0min";
+        var h = Math.floor(minutos / 60);
+        var m = minutos % 60;
+        if (h > 0 && m > 0) return h + "h " + m + "min";
+        if (h > 0) return h + "h";
+        return m + "min";
+      }
+
+      function decorarSeloLlm(el) {
+        var textoOriginal = (el.textContent || "").trim();
+        if (!textoOriginal) return [];
+        var partes = textoOriginal.split(/\s*\+\s*/).filter(Boolean);
+        var familias = [];
+        var tiposUnicos = {};
+
+        for (var i = 0; i < partes.length; i++) {
+          var fam = classificarIA(partes[i]);
+          familias.push(fam);
+          tiposUnicos[fam] = true;
+        }
+
+        if (tiposUnicos.gemini && !tiposUnicos.claude) {
+          el.classList.add("ia-gemini");
+          el.innerHTML = SVG_GEMINI + "<span>" + escapeHtml(textoOriginal) + "</span>";
+        } else if (tiposUnicos.claude && !tiposUnicos.gemini) {
+          el.classList.add("ia-claude");
+          el.innerHTML = SVG_CLAUDE + "<span>" + escapeHtml(textoOriginal) + "</span>";
+        } else if (tiposUnicos.gemini && tiposUnicos.claude) {
+          el.innerHTML = SVG_GEMINI + SVG_CLAUDE + "<span>" + escapeHtml(textoOriginal) + "</span>";
+        } else {
+          el.innerHTML = SVG_OUTRO + "<span>" + escapeHtml(textoOriginal) + "</span>";
+        }
+
+        return Object.keys(tiposUnicos);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function processarDias() {
+        var container = document.getElementById("dias");
+        var secoes = Array.prototype.slice.call(container.querySelectorAll(":scope > section.dia"));
+
+        if (!secoes.length) {
+          var aviso = document.createElement("p");
+          aviso.className = "vazio";
+          aviso.textContent = "Nenhuma atividade registrada neste mês.";
+          container.appendChild(aviso);
+          return;
+        }
+
+        secoes.forEach(function (secao, idx) {
+          var cartao = secao.querySelector(":scope > details.dia-cartao");
+          if (!cartao) return;
+
+          var ehRecente = idx === 0;
+          secao.classList.toggle("recente", ehRecente);
+          cartao.open = ehRecente;
+
+          var summary = cartao.querySelector(":scope > summary");
+          if (summary) {
+            var tituloEl = summary.querySelector(".dia-titulo");
+            var metaEl = summary.querySelector(".dia-meta");
+            if (!metaEl) {
+              metaEl = document.createElement("span");
+              metaEl.className = "dia-meta";
+              summary.appendChild(metaEl);
+            }
+
+            if (tituloEl && !summary.querySelector(".dia-esquerda")) {
+              var esquerda = document.createElement("span");
+              esquerda.className = "dia-esquerda";
+              esquerda.innerHTML = SVG_CHEVRON;
+              esquerda.appendChild(tituloEl);
+              if (ehRecente) {
+                var seloRec = document.createElement("span");
+                seloRec.className = "selo-recente";
+                seloRec.textContent = "MAIS RECENTE";
+                esquerda.appendChild(seloRec);
+              }
+              summary.insertBefore(esquerda, metaEl);
+            }
+
+            var atividades = Array.prototype.slice.call(secao.querySelectorAll("details.atividade"));
+            var intervalosTotal = [];
+            var minutosManuaisTotal = 0;
+            var contagemIA = { gemini: 0, claude: 0, outro: 0 };
+            var intervalosIA = { gemini: [], claude: [], outro: [] };
+            var manuaisIA = { gemini: 0, claude: 0, outro: 0 };
+
+            atividades.forEach(function (ativ) {
+              var horaEl = ativ.querySelector(":scope > summary .hora");
+              var horaBruta = horaEl ? (horaEl.textContent || "").trim() : "";
+
+              if (horaEl && horaBruta === "--:--") {
+                horaEl.textContent = "sem hora";
+                horaEl.classList.add("sem-hora");
+              }
+
+              var llmEl = ativ.querySelector(":scope > summary .llm");
+              var familias = llmEl ? decorarSeloLlm(llmEl) : [];
+
+              var duracaoAttr = ativ.getAttribute("data-duracao");
+              var duracaoManual = null;
+              if (duracaoAttr !== null && /^\s*\d+\s*$/.test(duracaoAttr)) {
+                duracaoManual = parseInt(duracaoAttr, 10);
+                minutosManuaisTotal += duracaoManual;
+              }
+
+              var intervaloValido = null;
+              if (duracaoManual === null) {
+                var inicioMin = parseInicioDeTarefa(ativ.getAttribute("data-tarefa"));
+                var fimMin = parseHoraMinutos(horaBruta);
+                if (inicioMin !== null && fimMin !== null) {
+                  var diff = fimMin - inicioMin;
+                  if (diff >= 0 && diff <= MAX_INTERVALO_MIN) {
+                    intervaloValido = [inicioMin, fimMin];
+                    intervalosTotal.push(intervaloValido);
+                  }
+                }
+              }
+
+              familias.forEach(function (fam) {
+                contagemIA[fam] = (contagemIA[fam] || 0) + 1;
+                if (duracaoManual !== null) {
+                  manuaisIA[fam] += duracaoManual;
+                } else if (intervaloValido) {
+                  intervalosIA[fam].push(intervaloValido);
+                }
+              });
+            });
+
+            var totalMinutos = somarIntervalosFundidos(intervalosTotal) + minutosManuaisTotal;
+            var qtd = atividades.length;
+            var partesMeta = [];
+
+            partesMeta.push(
+              '<span class="meta-pill">' +
+              qtd + (qtd === 1 ? " atividade" : " atividades") +
+              '</span>'
+            );
+
+            if (totalMinutos > 0) {
+              partesMeta.push(
+                '<span class="meta-pill">' +
+                formatarDuracao(totalMinutos) +
+                '</span>'
+              );
+            }
+
+            [
+              { chave: "gemini", rotulo: "Gemini", classe: "ia-gemini" },
+              { chave: "claude", rotulo: "Claude", classe: "ia-claude" },
+              { chave: "outro", rotulo: "Outra IA", classe: "ia-outro" }
+            ].forEach(function (ia) {
+              var n = contagemIA[ia.chave];
+              if (!n) return;
+              var minsIA = somarIntervalosFundidos(intervalosIA[ia.chave]) + manuaisIA[ia.chave];
+              var textoIA = ia.rotulo + ": " + n + (minsIA > 0 ? " (" + formatarDuracao(minsIA) + ")" : "");
+              partesMeta.push(
+                '<span class="meta-pill ' + ia.classe + '">' +
+                iconeParaIA(ia.chave) +
+                '<span>' + textoIA + '</span>' +
+                '</span>'
+              );
+            });
+
+            metaEl.innerHTML = partesMeta.join("");
+          }
+        });
+      }
+
+      function configurarBotaoGlobal() {
+        var btn = document.getElementById("toggle-tudo");
+        if (!btn) return;
+
+        function obterTodosDetails() {
+          return Array.prototype.slice.call(document.querySelectorAll("#dias details"));
+        }
+
+        function sincronizarBotao() {
+          var todos = obterTodosDetails();
+          var todosAbertos = todos.length > 0 && todos.every(function (d) { return d.open; });
+          btn.textContent = todosAbertos ? "Recolher tudo" : "Expandir tudo";
+          btn.setAttribute("aria-expanded", todosAbertos ? "true" : "false");
+        }
+
+        btn.addEventListener("click", function () {
+          var todos = obterTodosDetails();
+          var todosAbertos = todos.length > 0 && todos.every(function (d) { return d.open; });
+          var abrir = !todosAbertos;
+          todos.forEach(function (d) { d.open = abrir; });
+          sincronizarBotao();
+        });
+
+        document.getElementById("dias").addEventListener("toggle", function () {
+          sincronizarBotao();
+        }, true);
+
+        sincronizarBotao();
+      }
+
+      processarDias();
+      configurarBotaoGlobal();
+    })();
+  </script>
+</body>
+</html>

@@ -36,7 +36,7 @@ Descreva de forma clara e objetiva o que deve ser entregue e por quê.
 - `specs/projeto/contratos.md` — seção Y (quando aplicável)
 
 ## Como será feita
-- Passo concreto 1 (informando arquivos que serão criados ou alterados)
+- Passo concreto 1 (informando arquivos que serão criados ou alterados; lembre-se: todo produto/entregável gerado pela IA deve ficar dentro de `App/`, 100% independente do Harness, replicando dentro de `App/` qualquer recurso em comum)
 - Passo concreto 2
 - Passo concreto 3
 

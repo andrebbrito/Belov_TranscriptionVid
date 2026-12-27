@@ -9,17 +9,21 @@
 
 ## 2. Estrutura de Pastas
 ```text
-<raiz-do-projeto>/
-├── AGENTS.md           # Instruções gerais do projeto para agentes (fonte única)
-├── CLAUDE.md           # Ponteiro Claude Code -> AGENTS.md
-├── GEMINI.md           # Ponteiro Gemini / Antigravity -> AGENTS.md
+<raiz-do-projeto>/      # Harness criado pela Belov Engenharia (padronização para Gemini e Claude)
+├── AGENTS.md           # Instruções gerais do projeto para agentes (fonte única — obrigatório)
+├── CLAUDE.md           # Ponteiro Claude Code -> AGENTS.md (obrigatório)
+├── GEMINI.md           # Ponteiro Gemini / Antigravity -> AGENTS.md (obrigatório)
 ├── .agent/skills/      # Skills do projeto (fonte única)
 ├── .claude/skills/     # Ponteiros de descoberta de skills para Claude Code
+├── img/
+│   └── logobelov.png   # Logo dos registros HTML do Harness
 ├── specs/
 │   ├── projeto/        # Especificação viva do sistema
-│   └── tarefas/        # Fila de tarefas e registros mensais em HTML
-└── <src/>              # Código-fonte da aplicação
+│   └── tarefas/        # Fila de tarefas e registros mensais em HTML (YYYY-MM)
+└── App/                # Todo produto/entregável gerado pela IA (100% independente do Harness)
 ```
+
+> **Regra de isolamento:** tudo o que for gerado pela IA (aplicações, rotinas, planilhas, documentos, configurações e assets do produto) deve ficar dentro de `App/`, de forma autocontida e independente do Harness — replicando dentro de `App/` mesmo arquivos em comum com o Harness (ex.: logos, `.gitignore`, `README.md`).
 
 ## 3. Índice de Documentos em `specs/projeto/`
 - [`projeto.md`](projeto.md) — Identidade, visão geral, arquitetura e estrutura de pastas.

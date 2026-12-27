@@ -1,0 +1,144 @@
+// Schema do Belov TranscriptionVid — fonte: specs/projeto/contratos.md (Seção 2).
+// Campos "enumerados" são String validados por Zod (portabilidade SQLite -> PostgreSQL, ADR-003).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Collection {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  color      String?
+  isDefault  Boolean     @default(false)
+  mediaFiles MediaFile[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Tag {
+  id         String         @id @default(cuid())
+  name       String         @unique
+  color      String?
+  isDefault  Boolean        @default(false)
+  mediaFiles MediaFileTag[]
+  createdAt  DateTime       @default(now())
+}
+
+model MediaFile {
+  id               String              @id @default(cuid())
+  title            String
+  originalName     String?
+  sourceType       String // UPLOAD | URL | RECORDING
+  sourceUrl        String?
+  storagePath      String? // relativo a STORAGE_DIR
+  mimeType         String?
+  sizeBytes        Int?
+  durationSec      Float?
+  status           String              @default("QUEUED") // QUEUED | PROCESSING | COMPLETED | ERROR
+  progress         Int                 @default(0)
+  errorMessage     String?
+  language         String              @default("auto")
+  detectedLanguage String?
+  translateTo      String?
+  diarization      Boolean             @default(true)
+  provider         String?
+  shareToken       String?             @unique
+  sharedAt         DateTime?
+  collectionId     String?
+  collection       Collection?         @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  tags             MediaFileTag[]
+  segments         TranscriptSegment[]
+  summaries        Summary[]
+  chatMessages     ChatMessage[]
+  transcribedAt    DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([status])
+  @@index([collectionId])
+  @@index([createdAt])
+}
+
+model MediaFileTag {
+  mediaFileId String
+  tagId       String
+  mediaFile   MediaFile @relation(fields: [mediaFileId], references: [id], onDelete: Cascade)
+  tag         Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([mediaFileId, tagId])
+}
+
+model TranscriptSegment {
+  id             String        @id @default(cuid())
+  mediaFileId    String
+  mediaFile      MediaFile     @relation(fields: [mediaFileId], references: [id], onDelete: Cascade)
+  index          Int
+  startMs        Int
+  endMs          Int
+  speakerId      String?
+  speakerLabel   String?
+  text           String
+  translatedText String?
+  confidence     Float?
+  editedAt       DateTime?
+  pinnedMessages ChatMessage[]
+
+  @@unique([mediaFileId, index])
+  @@index([mediaFileId, startMs])
+}
+
+model Summary {
+  id          String    @id @default(cuid())
+  mediaFileId String
+  mediaFile   MediaFile @relation(fields: [mediaFileId], references: [id], onDelete: Cascade)
+  style       String // SIMPLE | BY_SPEAKER | BY_FILE_TYPE
+  content     String // JSON serializado de SummaryContent
+  provider    String
+  model       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([mediaFileId, style])
+}
+
+model ChatMessage {
+  id              String             @id @default(cuid())
+  mediaFileId     String
+  mediaFile       MediaFile          @relation(fields: [mediaFileId], references: [id], onDelete: Cascade)
+  role            String // USER | ASSISTANT
+  content         String
+  isPinned        Boolean            @default(false)
+  pinnedSegmentId String?
+  pinnedSegment   TranscriptSegment? @relation(fields: [pinnedSegmentId], references: [id], onDelete: SetNull)
+  replyToId       String?
+  createdAt       DateTime           @default(now())
+
+  @@index([mediaFileId, createdAt])
+}
+
+model DownloadJob {
+  id            String    @id @default(cuid())
+  url           String
+  platform      String // YOUTUBE | X | TIKTOK | INSTAGRAM
+  title         String?
+  thumbnailUrl  String?
+  durationSec   Float?
+  format        String // MP4 | MP3
+  quality       String // 360p | 480p | 720p | 1080p | 1440p | 2160p | audio
+  status        String    @default("QUEUED") // QUEUED | PROCESSING | COMPLETED | ERROR | EXPIRED
+  progress      Int       @default(0)
+  filePath      String?
+  fileSizeBytes Int?
+  errorMessage  String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+  expiresAt     DateTime
+
+  @@index([status])
+  @@index([expiresAt])
+}
