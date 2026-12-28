@@ -22,8 +22,8 @@ vi.mock("@/lib/storage", async () => {
     ...actual,
     removeStoredFile: vi.fn(),
     saveMediaBuffer: vi.fn().mockResolvedValue({
-      storagePath: "media/test-aula.mp3",
-      absolutePath: "/tmp/media/test-aula.mp3",
+      storagePath: "media/test-aula.mp4",
+      absolutePath: "/tmp/media/test-aula.mp4",
       sizeBytes: 12,
     }),
   };
@@ -31,7 +31,7 @@ vi.mock("@/lib/storage", async () => {
 
 vi.mock("@/services/media/ffmpeg.service", () => ({
   ffmpegService: {
-    probe: vi.fn().mockResolvedValue({ durationSec: 42.5, mimeType: "audio/mpeg", hasVideo: false }),
+    probe: vi.fn().mockResolvedValue({ durationSec: 42.5, mimeType: "video/mp4", hasVideo: true }),
   },
 }));
 
@@ -93,11 +93,11 @@ describe("mediaController", () => {
     expect((await mediaController.create(req)).status).toBe(400);
   });
 
-  it("upload salva arquivo, cria registro e enfileira pipeline retornando 202", async () => {
+  it("upload aceita vídeo .mp4, cria registro e enfileira pipeline retornando 202", async () => {
     model.createWithFile.mockResolvedValue(media!);
     const form = new FormData();
-    form.append("file", new File([new Uint8Array([1, 2, 3, 4])], "reuniao.mp3", { type: "audio/mpeg" }));
-    form.append("settings", JSON.stringify({ language: "pt", translateTo: "en", diarization: true }));
+    form.append("file", new File([new Uint8Array([1, 2, 3, 4])], "reuniao.mp4", { type: "video/mp4" }));
+    form.append("settings", JSON.stringify({ language: "pt", diarization: true }));
 
     const req = new Request("http://localhost/api/media/upload", { method: "POST", body: form });
     const res = await mediaController.upload(req);
@@ -109,50 +109,29 @@ describe("mediaController", () => {
         sourceType: "UPLOAD",
         durationSec: 42.5,
         language: "pt",
-        translateTo: "en",
+        translateTo: null,
       }),
     );
     expect(pipeline.enqueue).toHaveBeenCalledWith("m1");
   });
 
-  it("upload rejeita extensão não suportada com 415", async () => {
+  it("upload aceita .webm quando sourceType = RECORDING", async () => {
+    model.createWithFile.mockResolvedValue(media!);
     const form = new FormData();
-    form.append("file", new File(["abc"], "planilha.xlsx", { type: "application/vnd.ms-excel" }));
+    form.append("file", new File([new Uint8Array([1, 2, 3, 4])], "gravacao.webm", { type: "audio/webm" }));
+    form.append("settings", JSON.stringify({ sourceType: "RECORDING", language: "pt" }));
+
     const req = new Request("http://localhost/api/media/upload", { method: "POST", body: form });
     const res = await mediaController.upload(req);
-    expect(res.status).toBe(415);
-    expect(pipeline.enqueue).not.toHaveBeenCalled();
-  });
-
-  it("fromUrl aceita URL suportada e enfileira retornando 202", async () => {
-    model.createWithFile.mockResolvedValue(media!);
-    const req = new Request("http://localhost/api/media/from-url", {
-      method: "POST",
-      body: JSON.stringify({
-        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        settings: { language: "pt", translateTo: null, diarization: true },
-      }),
-    });
-    const res = await mediaController.fromUrl(req);
     expect(res.status).toBe(202);
-    expect(model.createWithFile).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sourceType: "URL",
-        sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-      }),
-    );
     expect(pipeline.enqueue).toHaveBeenCalledWith("m1");
   });
 
-  it("fromUrl rejeita domínio não suportado com 415", async () => {
-    const req = new Request("http://localhost/api/media/from-url", {
-      method: "POST",
-      body: JSON.stringify({
-        url: "https://vimeo.com/12345",
-        settings: { language: "auto", translateTo: null, diarization: true },
-      }),
-    });
-    const res = await mediaController.fromUrl(req);
+  it("upload rejeita extensão diferente de .mp4 com 415", async () => {
+    const form = new FormData();
+    form.append("file", new File(["abc"], "audio.mp3", { type: "audio/mpeg" }));
+    const req = new Request("http://localhost/api/media/upload", { method: "POST", body: form });
+    const res = await mediaController.upload(req);
     expect(res.status).toBe(415);
     expect(pipeline.enqueue).not.toHaveBeenCalled();
   });
@@ -161,11 +140,11 @@ describe("mediaController", () => {
     model.findInternalById.mockResolvedValue({
       id: "m1",
       title: "Aula",
-      originalName: "a.mp3",
+      originalName: "a.mp4",
       sourceType: "UPLOAD",
       sourceUrl: null,
-      storagePath: "media/a.mp3",
-      mimeType: "audio/mpeg",
+      storagePath: "media/a.mp4",
+      mimeType: "video/mp4",
       sizeBytes: 100,
       durationSec: 10,
       status: "PROCESSING",
@@ -177,7 +156,7 @@ describe("mediaController", () => {
     });
     const req = new Request("http://localhost/api/media/m1/transcribe", {
       method: "POST",
-      body: JSON.stringify({ language: "pt", translateTo: null, diarization: true }),
+      body: JSON.stringify({ language: "pt", diarization: true }),
     });
     const res = await mediaController.transcribe(req, "m1");
     expect(res.status).toBe(409);
@@ -220,11 +199,11 @@ describe("mediaController", () => {
 
   it("remove cancela pipeline, apaga registro e arquivo físico", async () => {
     model.findById.mockResolvedValue(media);
-    model.delete.mockResolvedValue({ storagePath: "media/m1.mp3" });
+    model.delete.mockResolvedValue({ storagePath: "media/m1.mp4" });
     const res = await mediaController.remove("m1");
     expect(res.status).toBe(204);
     expect(pipeline.cancel).toHaveBeenCalledWith("m1");
-    expect(removeStoredFile).toHaveBeenCalledWith("media/m1.mp3");
+    expect(removeStoredFile).toHaveBeenCalledWith("media/m1.mp4");
   });
 
   it("remove não tenta apagar arquivo quando não há storagePath", async () => {

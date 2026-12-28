@@ -4,7 +4,7 @@ import { collectionModel } from "@/models/collection.model";
 import { tagModel } from "@/models/tag.model";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Anotador de reuniões" };
+export const metadata: Metadata = { title: "Gravar áudio" };
 
 export default async function RecorderPage() {
   const [collections, tags] = await Promise.all([collectionModel.list(), tagModel.list()]);
@@ -12,9 +12,9 @@ export default async function RecorderPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-8 py-8">
       <header>
-        <h1 className="text-2xl font-semibold">Anotador de reuniões</h1>
+        <h1 className="text-2xl font-semibold">Gravar áudio</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Grave áudio diretamente pelo microfone do navegador, escolha o idioma e inicie a transcrição automática.
+          Grave diretamente pelo microfone do navegador, escolha o idioma e inicie a transcrição local.
         </p>
       </header>
       <Recorder collections={collections} tags={tags} />

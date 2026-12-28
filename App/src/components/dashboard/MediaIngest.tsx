@@ -1,28 +1,26 @@
 "use client";
 
-import { Link2, Mic, Square, Upload } from "lucide-react";
+import { Mic, Square, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PendingSource } from "@/components/media/TranscriptionSettingsModal";
 import { SUPPORTED_MEDIA_EXTENSIONS } from "@/lib/constants";
 import { formatDuration } from "@/lib/time";
-import { PLATFORM_LABEL, detectPlatform, fileBaseName, fileExtension } from "@/lib/url";
+import { fileBaseName, fileExtension } from "@/lib/url";
 
-export type IngestTab = "upload" | "link" | "mic";
+export type IngestTab = "upload" | "mic";
 
 const TABS: { id: IngestTab; label: string; icon: typeof Upload }[] = [
-  { id: "upload", label: "Upload", icon: Upload },
-  { id: "link", label: "Link", icon: Link2 },
+  { id: "upload", label: "Upload (.mp4)", icon: Upload },
   { id: "mic", label: "Microfone", icon: Mic },
 ];
 
 type Props = { tab: IngestTab; onTabChange: (tab: IngestTab) => void; onSourceReady: (source: PendingSource) => void };
 
-/** Dropzone com abas Upload / Link / Microfone (com gravação rápida inline). */
+/** Dropzone focada em Upload de vídeo (.mp4) e gravação ao vivo via Microfone. */
 export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const [recording, setRecording] = useState(false);
@@ -43,23 +41,11 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
     if (!file) return;
     const ext = fileExtension(file.name);
     if (!(SUPPORTED_MEDIA_EXTENSIONS as readonly string[]).includes(ext)) {
-      setError(`Formato não suportado (${ext || "sem extensão"}). Use: ${SUPPORTED_MEDIA_EXTENSIONS.join(", ")}.`);
+      setError(`Formato não suportado (${ext || "sem extensão"}). Envie um arquivo de vídeo .mp4.`);
       return;
     }
     setError(null);
     onSourceReady({ sourceType: "UPLOAD", title: fileBaseName(file.name), originalName: file.name, file });
-  }
-
-  function handleUrl(e: React.FormEvent) {
-    e.preventDefault();
-    const platform = detectPlatform(url);
-    if (!platform) {
-      setError("Link não suportado. Use URLs do YouTube, X (Twitter), TikTok ou Instagram.");
-      return;
-    }
-    setError(null);
-    onSourceReady({ sourceType: "URL", title: `Mídia de ${PLATFORM_LABEL[platform]}`, sourceUrl: url.trim() });
-    setUrl("");
   }
 
   async function startQuickRecording() {
@@ -155,36 +141,19 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
           }`}
         >
           <Upload className="mb-2 text-brand-600" size={28} />
-          <p className="text-sm font-medium">Arraste e solte seu arquivo de áudio ou vídeo aqui</p>
-          <p className="mt-1 text-xs text-slate-500">ou clique para selecionar · {SUPPORTED_MEDIA_EXTENSIONS.join(" ")}</p>
+          <p className="text-sm font-medium">Arraste e solte seu arquivo de vídeo (.mp4) aqui</p>
+          <p className="mt-1 text-xs text-slate-500">ou clique para selecionar · apenas .mp4</p>
           <input
             ref={inputRef}
             type="file"
             hidden
-            accept={SUPPORTED_MEDIA_EXTENSIONS.join(",")}
+            accept=".mp4,video/mp4"
             onChange={(e) => {
               handleFile(e.target.files?.[0]);
               e.target.value = "";
             }}
           />
         </div>
-      )}
-
-      {tab === "link" && (
-        <form onSubmit={handleUrl} className="flex flex-col gap-3 rounded-xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-6 py-8">
-          <p className="text-center text-sm font-medium">Cole o link do YouTube, X (Twitter), TikTok ou Instagram</p>
-          <div className="flex gap-2">
-            <input
-              className="input"
-              type="url"
-              placeholder="https://www.youtube.com/watch?v=..."
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              required
-            />
-            <button type="submit" className="btn-primary shrink-0">Continuar</button>
-          </div>
-        </form>
       )}
 
       {tab === "mic" && (

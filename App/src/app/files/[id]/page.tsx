@@ -4,15 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagPill } from "@/components/ui/TagPill";
-import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { SummaryPanel } from "@/components/workspace/SummaryPanel";
 import { TranscriptionProgressCard } from "@/components/workspace/TranscriptionProgressCard";
 import { Workspace } from "@/components/workspace/Workspace";
 import { LANGUAGES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/time";
-import { chatMessageModel } from "@/models/chatMessage.model";
 import { mediaFileModel } from "@/models/mediaFile.model";
-import { summaryModel } from "@/models/summary.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: media?.title ?? "Arquivo" };
 }
 
-/** Workspace da transcrição (Fase 3): player sincronizado, edição, exportação e compartilhamento. */
+/** Workspace local da transcrição: player sincronizado, edição, falantes, exportação e compartilhamento. */
 export default async function FileDetailPage({ params, searchParams }: Params) {
   const { id } = await params;
   const t = Number((await searchParams)?.t);
@@ -37,13 +33,8 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
   if (!media || !internal) notFound();
 
   const completed = media.status === "COMPLETED";
-  const [segments, summaries, messages] = completed
-    ? await Promise.all([
-        transcriptSegmentModel.listByMedia(id),
-        summaryModel.listByMedia(id),
-        chatMessageModel.listByMedia(id),
-      ])
-    : [[], [], []];
+  const segments = completed ? await transcriptSegmentModel.listByMedia(id) : [];
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
       <Link href="/files" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
@@ -59,13 +50,12 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
           <span className="font-mono">{media.durationLabel}</span>
           <span>{media.collection?.name ?? "Sem coleção"}</span>
           <span>Idioma: {languageLabel(media.detectedLanguage ?? media.language)}</span>
-          {media.translateTo && <span>Tradução: {languageLabel(media.translateTo)}</span>}
           <span>{formatDateTime(media.createdAt)}</span>
         </p>
         {media.tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
-            {media.tags.map((t) => (
-              <TagPill key={t.id} tag={t} />
+            {media.tags.map((tag) => (
+              <TagPill key={tag.id} tag={tag} />
             ))}
           </div>
         )}
@@ -76,10 +66,7 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
           media={media}
           hasMediaFile={!!internal.storagePath}
           initialSegments={segments}
-          hasSummary={summaries.length > 0}
           initialSeekMs={initialSeekMs}
-          side={<SummaryPanel initialSummaries={summaries} />}
-          bottom={<ChatPanel initialMessages={messages} />}
         />
       ) : (
         <TranscriptionProgressCard
@@ -88,7 +75,7 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
           initialProgress={media.progress}
           initialError={media.errorMessage}
           language={media.language}
-          translateTo={media.translateTo}
+          translateTo={null}
           diarization={media.diarization}
         />
       )}

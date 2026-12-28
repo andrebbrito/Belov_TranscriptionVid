@@ -1,16 +1,14 @@
 import { accepted, AppError, created, handle, noContent, ok, parseJson, parseQuery } from "@/lib/http";
 import { removeStoredFile, saveMediaBuffer, validateMediaUpload } from "@/lib/storage";
-import { fileBaseName, PLATFORM_LABEL } from "@/lib/url";
+import { fileBaseName } from "@/lib/url";
 import {
   createMediaSchema,
-  fromUrlSchema,
   listMediaQuerySchema,
   transcribeMediaSchema,
   transcriptionSettingsSchema,
   updateMediaSchema,
 } from "@/lib/validators/media";
 import { mediaFileModel } from "@/models/mediaFile.model";
-import { assertSupportedUrl } from "@/services/downloader/ytdlp.service";
 import { ffmpegService } from "@/services/media/ffmpeg.service";
 import { transcriptionPipeline } from "@/services/transcription/pipeline.service";
 
@@ -52,11 +50,13 @@ export const mediaController = {
         }
       }
       const settings = transcriptionSettingsSchema.parse(rawSettings);
+      const sourceType = settings.sourceType ?? "UPLOAD";
 
       const { mimeType } = validateMediaUpload({
         fileName: fileEntry.name,
         mimeType: fileEntry.type,
         sizeBytes: fileEntry.size,
+        sourceType,
       });
 
       const buffer = Buffer.from(await fileEntry.arrayBuffer());
@@ -66,38 +66,13 @@ export const mediaController = {
       const media = await mediaFileModel.createWithFile({
         title: settings.title ?? (fileBaseName(fileEntry.name) || "Mídia sem título"),
         originalName: fileEntry.name,
-        sourceType: settings.sourceType ?? "UPLOAD",
+        sourceType,
         storagePath: saved.storagePath,
         mimeType,
         sizeBytes: saved.sizeBytes,
         durationSec: probe.durationSec,
         language: settings.language,
-        translateTo: settings.translateTo ?? null,
-        diarization: settings.diarization,
-        collectionId: settings.collectionId ?? null,
-        tagIds: settings.tagIds,
-      });
-
-      transcriptionPipeline.enqueue(media.id);
-      return accepted(media);
-    }),
-
-  fromUrl: (req: Request) =>
-    handle(async () => {
-      const { url, settings } = await parseJson(req, fromUrlSchema);
-      const platform = assertSupportedUrl(url);
-
-      const media = await mediaFileModel.createWithFile({
-        title: settings.title ?? `Mídia de ${PLATFORM_LABEL[platform]}`,
-        originalName: null,
-        sourceType: "URL",
-        sourceUrl: url,
-        storagePath: null,
-        mimeType: null,
-        sizeBytes: null,
-        durationSec: null,
-        language: settings.language,
-        translateTo: settings.translateTo ?? null,
+        translateTo: null,
         diarization: settings.diarization,
         collectionId: settings.collectionId ?? null,
         tagIds: settings.tagIds,
@@ -114,12 +89,12 @@ export const mediaController = {
       if (existing.status === "PROCESSING" || transcriptionPipeline.isRunning(id)) {
         throw new AppError("CONFLICT", "Transcrição já está em andamento para este arquivo.");
       }
-      if (!existing.storagePath && !existing.sourceUrl) {
-        throw new AppError("VALIDATION_ERROR", "Este arquivo não possui mídia física nem URL para transcrever.");
+      if (!existing.storagePath) {
+        throw new AppError("VALIDATION_ERROR", "Este arquivo não possui mídia física para transcrever.");
       }
 
       const settings = await parseJson(req, transcribeMediaSchema);
-      const updated = await mediaFileModel.resetForTranscription(id, settings);
+      const updated = await mediaFileModel.resetForTranscription(id, { ...settings, translateTo: null });
       transcriptionPipeline.enqueue(id);
       return accepted(updated);
     }),

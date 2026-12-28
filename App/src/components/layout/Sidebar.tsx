@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Files, FolderOpen, Home, NotebookPen, Plug, Search, type LucideIcon } from "lucide-react";
+import { Files, FolderOpen, Home, Mic, Search, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,18 +12,14 @@ type NavItem = { href: string; label: string; icon: LucideIcon };
 const SECTIONS: { title?: string; items: NavItem[] }[] = [
   { items: [{ href: "/", label: "Início", icon: Home }] },
   {
-    title: "Agentes",
-    items: [
-      { href: "/recorder", label: "Anotador de reuniões", icon: NotebookPen },
-      { href: "/downloader", label: "Downloader de mídia", icon: Download },
-    ],
+    title: "Gravação",
+    items: [{ href: "/recorder", label: "Gravar áudio", icon: Mic }],
   },
   {
-    title: "Recursos",
+    title: "Biblioteca",
     items: [
       { href: "/files", label: "Todos os arquivos", icon: Files },
       { href: "/collections", label: "Coleções", icon: FolderOpen },
-      { href: "/integrations", label: "Integrações/MCP", icon: Plug },
     ],
   },
 ];
@@ -97,7 +93,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <p className="px-5 py-4 text-[11px] text-slate-400">Belov TranscriptionVid · MVP</p>
+      <p className="px-5 py-4 text-[11px] text-slate-400">Belov TranscriptionVid · Local</p>
 
       {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
     </aside>

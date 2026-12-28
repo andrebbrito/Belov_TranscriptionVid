@@ -10,7 +10,7 @@
 | npm | incluído no Node.js | Gerenciador de pacotes (`package-lock.json` versionado) |
 | SQLite | embarcado via Prisma (arquivo local) | Banco do MVP — nenhum servidor necessário |
 | FFmpeg | 6.x ou superior | Metadados e conversão de áudio. Se não estiver no `PATH`, usa `ffmpeg-static` ou `FFMPEG_PATH` |
-| yt-dlp | versão recente (atualizar periodicamente) | Transcrição por link e Downloader. Se não estiver no `PATH`, informar `YTDLP_PATH` |
+| yt-dlp | versão recente (atualizar periodicamente) | Transcrição por link e Downloader. Windows: `winget install yt-dlp.yt-dlp` (instala também FFmpeg e Deno). Recomendado informar o caminho absoluto do `yt-dlp.exe` em `YTDLP_PATH`, pois o servidor só enxerga mudanças no `PATH` após reiniciar o terminal/IDE |
 | Whisper CLI (opcional) | — | Apenas para `TRANSCRIPTION_PROVIDER=local` |
 
 ### 1.1 Versões principais fixadas (`package.json`)

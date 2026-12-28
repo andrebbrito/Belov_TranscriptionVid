@@ -28,7 +28,6 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
 
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState("pt");
-  const [translateTo, setTranslateTo] = useState("");
   const [diarization, setDiarization] = useState(true);
   const [collectionId, setCollectionId] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
@@ -215,7 +214,7 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
           title: title.trim() || "Gravação de áudio",
           sourceType: "RECORDING",
           language,
-          translateTo: translateTo || null,
+          translateTo: null,
           diarization,
           collectionId: collectionId || null,
           tagIds,
@@ -311,26 +310,14 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="rec-lang">Idioma falado</label>
-            <select id="rec-lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-              <option value="auto">Detectar automaticamente</option>
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>{l.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="label" htmlFor="rec-translate">Tradução opcional</label>
-            <select id="rec-translate" className="input" value={translateTo} onChange={(e) => setTranslateTo(e.target.value)}>
-              <option value="">Nenhum</option>
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>{l.label}</option>
-              ))}
-            </select>
-          </div>
+        <div>
+          <label className="label" htmlFor="rec-lang">Idioma falado</label>
+          <select id="rec-lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <option value="auto">Detectar automaticamente</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
         </div>
 
         <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5">

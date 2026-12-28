@@ -7,22 +7,17 @@ const languageCode = z
   .trim()
   .regex(/^[a-z]{2}$/, "Idioma deve ser um código ISO 639-1 (ex.: pt).");
 
-export const createMediaSchema = z
-  .object({
-    title: z.string().trim().min(1, "Título é obrigatório.").max(200),
-    collectionId: id.nullish(),
-    tagIds: z.array(id).max(20).default([]),
-    sourceType: z.enum(MEDIA_SOURCE_TYPES).default("UPLOAD"),
-    sourceUrl: z.string().trim().url("URL inválida.").nullish(),
-    originalName: z.string().trim().max(255).nullish(),
-    language: z.union([z.literal("auto"), languageCode]).default("auto"),
-    translateTo: languageCode.nullish(),
-    diarization: z.boolean().default(true),
-  })
-  .refine((v) => v.sourceType !== "URL" || !!v.sourceUrl, {
-    message: "sourceUrl é obrigatório quando sourceType = URL.",
-    path: ["sourceUrl"],
-  });
+export const createMediaSchema = z.object({
+  title: z.string().trim().min(1, "Título é obrigatório.").max(200),
+  collectionId: id.nullish(),
+  tagIds: z.array(id).max(20).default([]),
+  sourceType: z.enum(MEDIA_SOURCE_TYPES).default("UPLOAD"),
+  sourceUrl: z.string().trim().url("URL inválida.").nullish(),
+  originalName: z.string().trim().max(255).nullish(),
+  language: z.union([z.literal("auto"), languageCode]).default("auto"),
+  translateTo: languageCode.nullish(),
+  diarization: z.boolean().default(true),
+});
 
 export const updateMediaSchema = z
   .object({
@@ -61,21 +56,9 @@ export const transcriptionSettingsSchema = z.object({
   sourceType: z.enum(MEDIA_SOURCE_TYPES).optional(),
 });
 
-export const fromUrlSchema = z.object({
-  url: z.string().trim().url("URL inválida."),
-  settings: transcriptionSettingsSchema.default({
-    language: "auto",
-    translateTo: null,
-    diarization: true,
-    collectionId: null,
-    tagIds: [],
-  }),
-});
-
 export const transcribeMediaSchema = transcriptionSettingsSchema;
 
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;
 export type UpdateMediaInput = z.infer<typeof updateMediaSchema>;
 export type ListMediaQuery = z.infer<typeof listMediaQuerySchema>;
 export type TranscriptionSettingsInput = z.infer<typeof transcriptionSettingsSchema>;
-export type FromUrlInput = z.infer<typeof fromUrlSchema>;

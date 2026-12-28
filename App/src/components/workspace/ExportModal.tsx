@@ -4,25 +4,21 @@ import { Download, FileDown } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 
-type Format = "docx" | "txt" | "md" | "pdf" | "srt" | "vtt" | "xml" | "fcpxml";
+type Format = "docx" | "txt" | "md" | "pdf" | "srt" | "vtt";
 
-const FORMATS: { value: Format; label: string; hint: string; disabled?: boolean }[] = [
+const FORMATS: { value: Format; label: string; hint: string }[] = [
   { value: "docx", label: "Word", hint: ".docx" },
   { value: "pdf", label: "PDF", hint: ".pdf" },
   { value: "txt", label: "Texto", hint: ".txt" },
   { value: "md", label: "Markdown", hint: ".md" },
   { value: "srt", label: "Legenda SRT", hint: ".srt" },
   { value: "vtt", label: "Legenda WebVTT", hint: ".vtt" },
-  { value: "xml", label: "XML", hint: "em breve", disabled: true },
-  { value: "fcpxml", label: "Final Cut", hint: "em breve", disabled: true },
 ];
 
 type Props = {
   open: boolean;
   onClose: () => void;
   mediaId: string;
-  hasTranslation: boolean;
-  hasSummary: boolean;
   hasMediaFile: boolean;
 };
 
@@ -41,12 +37,10 @@ export function fileNameFromDisposition(header: string | null, fallback: string)
   return plain?.[1] ?? fallback;
 }
 
-export function ExportModal({ open, onClose, mediaId, hasTranslation, hasSummary, hasMediaFile }: Props) {
+export function ExportModal({ open, onClose, mediaId, hasMediaFile }: Props) {
   const [format, setFormat] = useState<Format>("docx");
   const [includeTimestamps, setIncludeTimestamps] = useState(true);
   const [includeSpeakers, setIncludeSpeakers] = useState(true);
-  const [includeSummary, setIncludeSummary] = useState(false);
-  const [useTranslation, setUseTranslation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,8 +57,8 @@ export function ExportModal({ open, onClose, mediaId, hasTranslation, hasSummary
           format,
           includeTimestamps,
           includeSpeakers,
-          includeSummary: includeSummary && hasSummary,
-          useTranslation: useTranslation && hasTranslation,
+          includeSummary: false,
+          useTranslation: false,
         }),
       });
       if (!res.ok) {
@@ -119,14 +113,13 @@ export function ExportModal({ open, onClose, mediaId, hasTranslation, hasSummary
       }
     >
       <p className="label">Formato</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {FORMATS.map((f) => (
           <button
             key={f.value}
             type="button"
-            disabled={f.disabled}
             onClick={() => setFormat(f.value)}
-            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
               format === f.value ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -140,8 +133,6 @@ export function ExportModal({ open, onClose, mediaId, hasTranslation, hasSummary
       <div className="grid gap-2 sm:grid-cols-2">
         {check("Marcadores de Tempo", includeTimestamps, setIncludeTimestamps, isSubtitle, isSubtitle ? "sempre em legendas" : undefined)}
         {check("ID do Falante", includeSpeakers, setIncludeSpeakers)}
-        {check("Resumo da IA", includeSummary, setIncludeSummary, !hasSummary || isSubtitle, !hasSummary ? "gere um resumo primeiro" : undefined)}
-        {check("Versão Traduzida", useTranslation, setUseTranslation, !hasTranslation, !hasTranslation ? "sem tradução" : undefined)}
       </div>
 
       {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

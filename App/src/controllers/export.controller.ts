@@ -3,7 +3,6 @@ import { contentDisposition } from "@/lib/range";
 import { resolveStoragePath } from "@/lib/storage";
 import { exportOptionsSchema } from "@/lib/validators/transcript";
 import { mediaFileModel } from "@/models/mediaFile.model";
-import { summaryModel } from "@/models/summary.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
 import { assertImplementedFormat, exportService } from "@/services/export/export.service";
 import { createFileResponse } from "@/services/media/stream.service";
@@ -32,9 +31,8 @@ export const exportController = {
       if (segments.length === 0) {
         throw new AppError("VALIDATION_ERROR", "Este arquivo ainda não possui transcrição para exportar.");
       }
-      const summary = options.includeSummary ? await summaryModel.latestForMedia(id) : null;
 
-      const result = await exportService.export({ media, segments, summary: summary?.content }, options);
+      const result = await exportService.export({ media, segments }, options);
       return new Response(new Uint8Array(result.buffer), {
         status: 200,
         headers: {

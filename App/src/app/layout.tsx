@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Belov TranscriptionVid", template: "%s · Belov TranscriptionVid" },
-  description: "Biblioteca de conhecimento a partir de áudio e vídeo: transcrição, resumo e chat com IA.",
+  description: "Transcrição local de vídeos .mp4 e gravações de microfone organizadas em coleções.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

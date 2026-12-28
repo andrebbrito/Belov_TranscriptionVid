@@ -1,4 +1,4 @@
-import type { DownloadStatus, MediaSourceType, MediaStatus } from "@/lib/constants";
+import type { MediaSourceType, MediaStatus } from "@/lib/constants";
 
 export type TagDTO = { id: string; name: string; color: string | null };
 
@@ -68,33 +68,12 @@ export type TranscriptSegmentDTO = {
   editedAt: string | null;
 };
 
-export type DownloadJobDTO = {
-  id: string;
-  url: string;
-  platform: string;
-  title: string | null;
-  thumbnailUrl: string | null;
-  durationSec: number | null;
-  format: string;
-  quality: string;
-  status: DownloadStatus;
-  progress: number;
-  fileSizeBytes: number | null;
-  errorMessage: string | null;
-  createdAt: string;
-  completedAt: string | null;
-  expiresAt: string;
-  expiresInHours: number;
-  downloadUrl: string | null;
-};
-
 export type Paginated<T> = { items: T[]; total: number; page: number; pageSize: number };
 
 export type DashboardDTO = {
   recentCollections: CollectionDTO[];
   recentMedia: MediaFileDTO[];
   tags: TagDTO[];
-  recentDownloads: DownloadJobDTO[];
 };
 
 export type ApiSuccess<T> = { data: T };
@@ -111,31 +90,10 @@ export type PublicMediaDTO = {
 
 export type ShareDTO = { shareToken: string; shareUrl: string };
 
-export const SUMMARY_STYLES = ["SIMPLE", "BY_SPEAKER", "BY_FILE_TYPE"] as const;
-export type SummaryStyle = (typeof SUMMARY_STYLES)[number];
-
+/** Estrutura opcional de resumo (compatibilidade com geradores de exportação). */
 export type SummaryContent = {
   topics: string[];
   keyPoints: string[];
   nextSteps: string[];
   sections?: { title: string; bullets: string[] }[];
-};
-
-export type SummaryDTO = {
-  id: string;
-  style: SummaryStyle;
-  content: SummaryContent;
-  provider: string;
-  model: string | null;
-  updatedAt: string;
-};
-
-export type ChatMessageDTO = {
-  id: string;
-  role: "USER" | "ASSISTANT";
-  content: string;
-  isPinned: boolean;
-  pinnedSegmentId: string | null;
-  replyToId: string | null;
-  createdAt: string;
 };

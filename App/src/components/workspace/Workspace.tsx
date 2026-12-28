@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Download, Languages, RefreshCw, Share2 } from "lucide-react";
+import { AlertTriangle, Download, RefreshCw, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { ExportModal } from "@/components/workspace/ExportModal";
 import { MediaPlayer } from "@/components/workspace/MediaPlayer";
@@ -11,49 +11,21 @@ import { findActiveSegmentId, TranscriptView } from "@/components/workspace/Tran
 import { apiFetch } from "@/lib/api-client";
 import type { MediaFileDTO, TranscriptSegmentDTO } from "@/lib/dto";
 
-export type WorkspaceApi = {
-  mediaId: string;
-  seekTo: (ms: number) => void;
-  highlightSegment: (segmentId: string) => void;
-  segments: TranscriptSegmentDTO[];
-  durationMs: number;
-  /** Informa que existe ao menos um resumo (habilita "Resumo da IA" na exportação). */
-  notifySummaryAvailable: () => void;
-};
-
-const WorkspaceContext = createContext<WorkspaceApi | null>(null);
-
-/** Acesso ao player/transcrição do Workspace a partir de painéis filhos (Resumo, Chat). */
-export function useWorkspace(): WorkspaceApi {
-  const ctx = useContext(WorkspaceContext);
-  if (!ctx) throw new Error("useWorkspace deve ser usado dentro de <Workspace>.");
-  return ctx;
-}
-
 type Props = {
   media: MediaFileDTO;
   hasMediaFile: boolean;
   initialSegments: TranscriptSegmentDTO[];
-  hasSummary?: boolean;
-  /** Posição inicial do player em ms (ex.: link de fonte `?t=`). */
+  /** Posição inicial do player em ms (ex.: link de busca `?t=`). */
   initialSeekMs?: number;
-  /** Painéis adicionais (ex.: Resumo com IA) renderizados na coluna lateral. */
-  side?: ReactNode;
-  /** Conteúdo inferior (ex.: Chat com IA). */
-  bottom?: ReactNode;
 };
 
 /** Workspace da transcrição: player sincronizado, edição inline, falantes, exportação e compartilhamento. */
-export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: initialHasSummary = false, initialSeekMs, side, bottom }: Props) {
+export function Workspace({ media, hasMediaFile, initialSegments, initialSeekMs }: Props) {
   const router = useRouter();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [segments, setSegments] = useState(initialSegments);
   const [currentMs, setCurrentMs] = useState(initialSeekMs ?? 0);
-  const [hasSummary, setHasSummary] = useState(initialHasSummary);
   const [follow, setFollow] = useState(true);
-  const [highlightId, setHighlightId] = useState<string | null>(null);
-  const hasTranslation = useMemo(() => segments.some((s) => !!s.translatedText), [segments]);
-  const [showTranslation, setShowTranslation] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [isShared, setIsShared] = useState(media.isShared);
@@ -70,7 +42,7 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
         method: "POST",
         body: JSON.stringify({
           language: media.language,
-          translateTo: media.translateTo,
+          translateTo: null,
           diarization: media.diarization,
         }),
       });
@@ -91,18 +63,6 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
     el.currentTime = ms / 1000;
     void el.play().catch(() => undefined);
   }, []);
-
-  const highlightSegment = useCallback((segmentId: string) => {
-    setHighlightId(null);
-    setTimeout(() => setHighlightId(segmentId), 0);
-  }, []);
-
-  const notifySummaryAvailable = useCallback(() => setHasSummary(true), []);
-
-  const api = useMemo<WorkspaceApi>(
-    () => ({ mediaId: media.id, seekTo, highlightSegment, segments, durationMs, notifySummaryAvailable }),
-    [media.id, seekTo, highlightSegment, segments, durationMs, notifySummaryAvailable],
-  );
 
   const saveText = async (segmentId: string, text: string) => {
     const updated = await apiFetch<TranscriptSegmentDTO>(`/api/transcripts/${segmentId}`, {
@@ -132,7 +92,7 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
   };
 
   return (
-    <WorkspaceContext.Provider value={api}>
+    <>
       {media.provider === "mock" && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <div className="flex items-start gap-2.5">
@@ -141,9 +101,9 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
               <p className="font-medium">Transcrição em modo demonstração (mock)</p>
               <p className="text-xs text-amber-800">
                 Estes trechos são simulados. Para transcrever o áudio completo real, configure{" "}
-                <code className="rounded bg-amber-100 px-1">TRANSCRIPTION_PROVIDER</code> (<code>deepgram</code>,{" "}
-                <code>assemblyai</code> ou <code>local</code>) em <code className="rounded bg-amber-100 px-1">App/.env</code>,
-                reinicie o servidor e clique em <strong>Re-transcrever</strong>.
+                <code className="rounded bg-amber-100 px-1">TRANSCRIPTION_PROVIDER=&quot;local&quot;</code> em{" "}
+                <code className="rounded bg-amber-100 px-1">App/.env</code>, reinicie o servidor e clique em{" "}
+                <strong>Re-transcrever</strong>.
               </p>
               {retranscribeError && <p className="mt-1 text-xs text-red-700">{retranscribeError}</p>}
             </div>
@@ -161,15 +121,6 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {hasTranslation && (
-          <button
-            type="button"
-            className={showTranslation ? "btn-primary" : "btn-secondary"}
-            onClick={() => setShowTranslation((v) => !v)}
-          >
-            <Languages size={16} /> {showTranslation ? "Exibindo tradução" : "Ver tradução"}
-          </button>
-        )}
         <label className="ml-auto flex items-center gap-2 text-xs text-slate-500">
           <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
           Acompanhar reprodução
@@ -187,9 +138,8 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
           <TranscriptView
             segments={segments}
             activeSegmentId={activeId}
-            highlightSegmentId={highlightId}
             durationMs={durationMs}
-            showTranslation={showTranslation}
+            showTranslation={false}
             followPlayback={follow}
             onSeek={seekTo}
             onSaveText={saveText}
@@ -214,20 +164,10 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
               <p className="py-6 text-center text-sm text-slate-400">Mídia original indisponível para reprodução.</p>
             )}
           </div>
-          {side}
         </aside>
       </div>
 
-      {bottom}
-
-      <ExportModal
-        open={exportOpen}
-        onClose={() => setExportOpen(false)}
-        mediaId={media.id}
-        hasTranslation={hasTranslation}
-        hasSummary={hasSummary}
-        hasMediaFile={hasMediaFile}
-      />
+      <ExportModal open={exportOpen} onClose={() => setExportOpen(false)} mediaId={media.id} hasMediaFile={hasMediaFile} />
       <ShareModal
         open={shareOpen}
         onClose={() => setShareOpen(false)}
@@ -267,6 +207,6 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
         <p className="mt-2 text-xs text-slate-500">O novo nome será aplicado a todos os trechos deste falante.</p>
         {renameError && <p className="mt-2 text-sm text-red-600">{renameError}</p>}
       </Modal>
-    </WorkspaceContext.Provider>
+    </>
   );
 }

@@ -491,6 +491,33 @@
           </summary>
           <div class="dia-conteudo">
             <!-- ATIVIDADES 27: inserir nova atividade logo abaixo desta linha -->
+            <details class="atividade" data-tarefa="20261227 - 23-06 - editar-colecao-no-grid">
+              <summary><span class="hora">23:08</span><span class="titulo">20261227 - 23-06 — Editar a coleção do vídeo direto no Grid de arquivos</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Coluna Coleção do grid (<code>FilesBrowser</code>) passou a ser um seletor inline: &quot;Sem coleção&quot; (cinza/itálico) + coleções existentes, sempre editável (atribuir, trocar ou remover). Mantido o modelo de uma coleção por vídeo, sem alteração de schema ou API.</li>
+                <li>Salva via <code>PATCH /api/media/:id</code> com <code>collectionId</code>; atualiza a linha, chama <code>router.refresh()</code> para as contagens e, em <code>/collections/[id]</code>, retira da lista o vídeo movido para outra coleção.</li>
+                <li>Arquivos alterados: <code>App/src/components/dashboard/FilesBrowser.tsx</code></li>
+                <li>Resultado: <code>tsc --noEmit</code> sem erros, <code>eslint</code> sem avisos, Vitest 105/105 testes aprovados; PATCH validado no servidor local (atribuir e limpar coleção, estado original restaurado).</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 22-53 - limpeza-sistema-foco-upload-mp4-microfone-colecoes">
+              <summary><span class="hora">23:00</span><span class="titulo">20261227 - 22-53 — Limpeza do sistema: foco 100% local em Upload de vídeo (.mp4), Microfone e Coleções</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Removidos da interface e do backend todos os módulos fora de escopo ou não-locais: seção "Começar" (<code>QuickStartGrid</code>), barra de IA (<code>LibraryAskBar</code>), aba Link (<code>/api/media/from-url</code>), Downloader de mídia (<code>/downloader</code>, <code>DownloadsWidget</code>, <code>/api/downloads/**</code>, <code>ytdlp.service.ts</code>, <code>download.service.ts</code>, <code>scripts/cleanup-downloads.ts</code>), Integrações/MCP (<code>/integrations</code>), Chat/Resumo/Pergunta à IA (<code>ChatPanel</code>, <code>SummaryPanel</code>, <code>/api/media/[id]/chat/**</code>, <code>/api/media/[id]/summary</code>, <code>/api/library/ask</code>, <code>services/ai/**</code>) e Tradução.</li>
+                <li>Restringida a validação de upload exclusivamente a vídeos <code>.mp4</code> (mantendo <code>.webm</code> para gravações do microfone no navegador) em <code>App/src/lib/constants.ts</code>, <code>App/src/lib/storage.ts</code>, <code>App/src/components/dashboard/MediaIngest.tsx</code> e <code>App/src/controllers/media.controller.ts</code>.</li>
+                <li>Mantidos integralmente: Coleções recentes e CRUD, filtro por tags, Upload <code>.mp4</code>, Microfone (Dashboard e <code>/recorder</code>), pipeline local (FFmpeg + Whisper com progresso ao vivo 0%–100% e painel colapsável), Workspace (player sincronizado, edição, falantes, exportação <code>.docx</code>/<code>.pdf</code>/<code>.txt</code>/<code>.md</code>/<code>.srt</code>/<code>.vtt</code> e compartilhamento).</li>
+                <li>Especificações alinhadas em <code>specs/projeto/projeto.md</code> e <code>specs/projeto/contratos.md</code>; banco SQLite e vídeo transcrito preservados.</li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK (0 problemas); <code>npm test</code> 105/105 testes aprovados (13 arquivos); <code>npm run build</code> OK sem avisos.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 22-18 - configurar-ytdlp-path">
+              <summary><span class="hora">22:19</span><span class="titulo">20261227 - 22-18 — Configurar YTDLP_PATH e documentar instalação do yt-dlp</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Erro "yt-dlp não encontrado" no download do YouTube: yt-dlp ausente na máquina. Instalado via <code>winget install yt-dlp.yt-dlp</code> (inclui FFmpeg e Deno) e configurado <code>YTDLP_PATH</code> com caminho absoluto no <code>.env</code> local (ignorado no Git), evitando dependência do PATH herdado pelo terminal/IDE.</li>
+                <li>Arquivos alterados: <code>App/.env</code> (local), <code>App/.env.example</code>, <code>specs/projeto/ambientes.md</code></li>
+                <li>Resultado: caminho lido via <code>@next/env</code> e <code>yt-dlp --version</code> = 2026.12.12; <code>tests/services/download.test.ts</code> 8/8 aprovados.</li>
+              </ul>
+            </details>
             <details class="atividade" data-tarefa="20261227 - 21-28 - progresso-real-etapas-e-painel-colapsavel-transcricao">
               <summary><span class="hora">21:32</span><span class="titulo">20261227 - 21-28 — Progresso real a partir de 0%, etapas ao vivo, cancelamento e painel colapsável</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
               <ul>

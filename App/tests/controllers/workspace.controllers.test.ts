@@ -21,27 +21,22 @@ vi.mock("@/models/transcriptSegment.model", () => ({
     renameSpeaker: vi.fn(),
   },
 }));
-vi.mock("@/models/summary.model", () => ({
-  summaryModel: { latestForMedia: vi.fn() },
-}));
 
 import { exportController } from "@/controllers/export.controller";
 import { shareController } from "@/controllers/share.controller";
 import { transcriptController } from "@/controllers/transcript.controller";
 import { resetEnvCache } from "@/lib/env";
 import { mediaFileModel } from "@/models/mediaFile.model";
-import { summaryModel } from "@/models/summary.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
 
 const mediaModel = vi.mocked(mediaFileModel);
 const segModel = vi.mocked(transcriptSegmentModel);
-const sumModel = vi.mocked(summaryModel);
 
 let storageDir: string;
 
 beforeAll(async () => {
   storageDir = await mkdtemp(path.join(os.tmpdir(), "belov-ws-"));
-  await writeFile(path.join(storageDir, "audio.mp3"), Buffer.from("0123456789abcdefghij"));
+  await writeFile(path.join(storageDir, "video.mp4"), Buffer.from("0123456789abcdefghij"));
 });
 afterAll(async () => {
   await rm(storageDir, { recursive: true, force: true });
@@ -60,8 +55,8 @@ const json = (body: unknown, method = "PATCH") =>
 
 const segment = { id: "s1", index: 0, startMs: 0, endMs: 1000, speakerId: "0", speakerLabel: "Falante 1", text: "Oi", translatedText: null, editedAt: null };
 const internal = {
-  id: "m1", title: "Aula", originalName: "aula.mp3", sourceType: "UPLOAD", sourceUrl: null, storagePath: "audio.mp3",
-  mimeType: "audio/mpeg", sizeBytes: 20, durationSec: 1, status: "COMPLETED", progress: 100, errorMessage: null,
+  id: "m1", title: "Aula", originalName: "aula.mp4", sourceType: "UPLOAD", sourceUrl: null, storagePath: "video.mp4",
+  mimeType: "video/mp4", sizeBytes: 20, durationSec: 1, status: "COMPLETED", progress: 100, errorMessage: null,
   language: "pt", translateTo: null, diarization: true,
 } as const;
 
@@ -116,21 +111,16 @@ describe("exportController", () => {
     mediaModel.findInternalById.mockResolvedValue({ ...internal });
     const res = await exportController.originalFile("m1");
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Disposition")).toContain('attachment; filename="aula.mp3"');
+    expect(res.headers.get("Content-Disposition")).toContain('attachment; filename="aula.mp4"');
   });
 
-  it("exporta arquivo binário com resumo quando solicitado", async () => {
+  it("exporta transcrição em .txt com timestamp e falante", async () => {
     mediaModel.findById.mockResolvedValue({ id: "m1", title: "Aula", durationSec: 1 } as never);
     segModel.listByMedia.mockResolvedValue([segment]);
-    sumModel.latestForMedia.mockResolvedValue({
-      id: "sum1", style: "SIMPLE", provider: "mock", model: null, updatedAt: "",
-      content: { topics: ["Tema"], keyPoints: [], nextSteps: [] },
-    });
-    const res = await exportController.export(json({ format: "txt", includeSummary: true }, "POST"), "m1");
+    const res = await exportController.export(json({ format: "txt" }, "POST"), "m1");
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Disposition")).toContain("Aula.txt");
     const text = await res.text();
-    expect(text).toContain("RESUMO DA IA");
     expect(text).toContain("[00:00] Falante 1: Oi");
   });
 
@@ -170,8 +160,8 @@ describe("shareController", () => {
 
   it("página pública expõe apenas dados públicos e recusa token inválido/revogado", async () => {
     mediaModel.findByShareToken.mockResolvedValueOnce({
-      id: "m1", status: "COMPLETED", storagePath: "audio.mp3",
-      dto: { title: "Aula", durationSec: 1, mimeType: "audio/mpeg", language: "pt", createdAt: "2026-12-27T00:00:00.000Z" },
+      id: "m1", status: "COMPLETED", storagePath: "video.mp4",
+      dto: { title: "Aula", durationSec: 1, mimeType: "video/mp4", language: "pt", createdAt: "2026-12-27T00:00:00.000Z" },
     });
     segModel.listByMedia.mockResolvedValueOnce([segment]);
     const res = await shareController.getPublic("tok_abcdefghijklmnop");

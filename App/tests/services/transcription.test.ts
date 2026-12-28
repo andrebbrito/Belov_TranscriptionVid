@@ -17,7 +17,6 @@ vi.mock("@/models/transcriptSegment.model", () => ({
 import { resetEnvCache } from "@/lib/env";
 import { mediaFileModel } from "@/models/mediaFile.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
-import { translationService } from "@/services/ai/translation.service";
 import { parseFfmpegProbeOutput } from "@/services/media/ffmpeg.service";
 import { buildWhisperEnv, parseWhisperOutputLine } from "@/services/transcription/local-whisper.provider";
 import { MockTranscriptionProvider } from "@/services/transcription/mock.provider";
@@ -31,7 +30,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.DATABASE_URL = "file:./dev.db";
   process.env.TRANSCRIPTION_PROVIDER = "mock";
-  process.env.AI_PROVIDER = "mock";
   delete process.env.DEEPGRAM_API_KEY;
   delete process.env.ASSEMBLYAI_API_KEY;
   resetEnvCache();
@@ -79,11 +77,6 @@ describe("Transcription providers e factory", () => {
     expect(map.size).toBe(2);
   });
 
-  it("translationService traduz em lote no modo mock", async () => {
-    const translated = await translationService.translateBatch(["Olá", "Mundo"], "en");
-    expect(translated).toEqual(["[EN] Olá", "[EN] Mundo"]);
-  });
-
   it("buildWhisperEnv injeta diretório do ffmpeg no PATH e define PYTHONIOENCODING=utf-8", () => {
     const env = buildWhisperEnv({ PATH: "/usr/bin" }, "/opt/ffmpeg/ffmpeg");
     expect(env.PYTHONIOENCODING).toBe("utf-8");
@@ -129,22 +122,22 @@ describe("Transcription providers e factory", () => {
 });
 
 describe("transcriptionPipeline.processOne", () => {
-  it("executa pipeline completo: PROCESSING -> persiste segmentos com tradução -> COMPLETED", async () => {
+  it("executa pipeline local completo: PROCESSING -> persiste segmentos -> COMPLETED", async () => {
     mediaModel.findInternalById.mockResolvedValue({
       id: "m1",
       title: "Reunião",
-      originalName: "reuniao.mp3",
+      originalName: "reuniao.mp4",
       sourceType: "UPLOAD",
       sourceUrl: null,
-      storagePath: "media/reuniao.mp3",
-      mimeType: "audio/mpeg",
+      storagePath: "media/reuniao.mp4",
+      mimeType: "video/mp4",
       sizeBytes: 500,
       durationSec: null,
       status: "QUEUED",
       progress: 0,
       errorMessage: null,
       language: "pt",
-      translateTo: "en",
+      translateTo: null,
       diarization: true,
     });
     mediaModel.updatePipelineState.mockResolvedValue(undefined);
@@ -152,9 +145,8 @@ describe("transcriptionPipeline.processOne", () => {
 
     await transcriptionPipeline.processOne("m1", {
       createProvider: () => new MockTranscriptionProvider(),
-      probeMedia: vi.fn().mockResolvedValue({ durationSec: 18, mimeType: "audio/mpeg", hasVideo: false }),
+      probeMedia: vi.fn().mockResolvedValue({ durationSec: 18, mimeType: "video/mp4", hasVideo: true }),
       toTranscriptionAudio: vi.fn().mockRejectedValue(new Error("skip convert in test")),
-      translateBatch: vi.fn().mockImplementation((texts: string[]) => Promise.resolve(texts.map((t) => `[EN] ${t}`))),
     });
 
     expect(segmentModel.replaceForMedia).toHaveBeenCalledTimes(1);
@@ -162,7 +154,7 @@ describe("transcriptionPipeline.processOne", () => {
     expect(savedSegments.length).toBe(4);
     expect(savedSegments[0].speakerLabel).toBe("Falante 1");
     expect(savedSegments[1].speakerLabel).toBe("Falante 2");
-    expect(savedSegments[0].translatedText).toMatch(/^\[EN\] /);
+    expect(savedSegments[0].translatedText).toBeNull();
 
     expect(mediaModel.updatePipelineState).toHaveBeenLastCalledWith(
       "m1",
@@ -177,18 +169,18 @@ describe("transcriptionPipeline.processOne", () => {
     const telemetry = transcriptionPipeline.getTelemetry("m1");
     expect(telemetry?.progress).toBe(100);
     expect(telemetry?.steps.every((s) => s.status === "done")).toBe(true);
-    expect((telemetry?.logs.length ?? 0)).toBeGreaterThan(0);
+    expect(telemetry?.logs.length ?? 0).toBeGreaterThan(0);
   });
 
   it("marca status ERROR quando o provider falha", async () => {
     mediaModel.findInternalById.mockResolvedValue({
       id: "m2",
       title: "Falha",
-      originalName: "a.mp3",
+      originalName: "a.mp4",
       sourceType: "UPLOAD",
       sourceUrl: null,
-      storagePath: "media/a.mp3",
-      mimeType: "audio/mpeg",
+      storagePath: "media/a.mp4",
+      mimeType: "video/mp4",
       sizeBytes: 500,
       durationSec: 10,
       status: "QUEUED",

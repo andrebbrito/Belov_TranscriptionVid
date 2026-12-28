@@ -5,8 +5,6 @@ import { resolveStoragePath } from "@/lib/storage";
 import { formatDuration } from "@/lib/time";
 import { mediaFileModel } from "@/models/mediaFile.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
-import { translationService } from "@/services/ai/translation.service";
-import { ytdlpService } from "@/services/downloader/ytdlp.service";
 import { ffmpegService } from "@/services/media/ffmpeg.service";
 import { createTranscriptionProvider } from "@/services/transcription/transcription.factory";
 import type { TranscriptionProvider } from "@/services/transcription/transcription.interface";
@@ -37,8 +35,6 @@ export type PipelineDeps = {
   createProvider?: () => TranscriptionProvider;
   probeMedia?: typeof ffmpegService.probe;
   toTranscriptionAudio?: typeof ffmpegService.toTranscriptionAudio;
-  extractAudioFromUrl?: typeof ytdlpService.extractAudioForTranscription;
-  translateBatch?: typeof translationService.translateBatch;
 };
 
 class TranscriptionPipeline {
@@ -94,9 +90,9 @@ class TranscriptionPipeline {
       stage: "Na fila aguardando início...",
       steps: [
         { id: "metadata", label: "Analisar mídia e duração", status: "pending" },
-        { id: "convert", label: "Preparar áudio (16 kHz mono)", status: "pending" },
+        { id: "convert", label: "Converter áudio (FFmpeg 16 kHz mono)", status: "pending" },
         { id: "transcribe", label: "Transcrever áudio", status: "pending" },
-        { id: "save", label: "Salvar segmentos da transcrição", status: "pending" },
+        { id: "save", label: "Salvar segmentos no banco", status: "pending" },
       ],
       logs: ["Arquivo adicionado à fila de processamento."],
     });
@@ -130,7 +126,7 @@ class TranscriptionPipeline {
     }
   }
 
-  /** Executa todo o pipeline de uma mídia (exportado para testes diretos). */
+  /** Executa todo o pipeline local de uma mídia (exportado para testes diretos). */
   async processOne(mediaFileId: string, deps: PipelineDeps = {}): Promise<void> {
     const record = await mediaFileModel.findInternalById(mediaFileId);
     if (!record) return;
@@ -138,29 +134,20 @@ class TranscriptionPipeline {
     const createProvider = deps.createProvider ?? (() => createTranscriptionProvider());
     const probe = deps.probeMedia ?? ffmpegService.probe;
     const convertAudio = deps.toTranscriptionAudio ?? ffmpegService.toTranscriptionAudio;
-    const extractUrl = deps.extractAudioFromUrl ?? ytdlpService.extractAudioForTranscription.bind(ytdlpService);
-    const translate = deps.translateBatch ?? translationService.translateBatch.bind(translationService);
 
     const abortController = new AbortController();
     this.controllers.set(mediaFileId, abortController);
     const { signal } = abortController;
 
-    const needsUrlExtract = record.sourceType === "URL" && !record.storagePath;
-    const needsTranslation = Boolean(record.translateTo);
-
-    const steps: PipelineStepDTO[] = [
-      ...(needsUrlExtract ? [{ id: "url", label: "Baixar áudio do link", status: "pending" as const }] : []),
-      { id: "metadata", label: "Analisar mídia e duração", status: "pending" },
-      { id: "convert", label: "Converter áudio (FFmpeg 16 kHz mono)", status: "pending" },
-      { id: "transcribe", label: "Transcrever áudio", status: "pending" },
-      ...(needsTranslation ? [{ id: "translate", label: `Traduzir para ${record.translateTo?.toUpperCase()}`, status: "pending" as const }] : []),
-      { id: "save", label: "Salvar segmentos no banco", status: "pending" },
-    ];
-
     const state: JobTelemetry = {
       progress: 0,
       stage: "Iniciando processamento...",
-      steps,
+      steps: [
+        { id: "metadata", label: "Analisar mídia e duração", status: "pending" },
+        { id: "convert", label: "Converter áudio (FFmpeg 16 kHz mono)", status: "pending" },
+        { id: "transcribe", label: "Transcrever áudio", status: "pending" },
+        { id: "save", label: "Salvar segmentos no banco", status: "pending" },
+      ],
       logs: ["Iniciando pipeline de transcrição..."],
     };
     this.telemetry.set(mediaFileId, state);
@@ -208,39 +195,9 @@ class TranscriptionPipeline {
         errorMessage: null,
       });
 
-      let storagePath = record.storagePath;
-      let mimeType = record.mimeType ?? "audio/wav";
+      const storagePath = record.storagePath;
+      const mimeType = record.mimeType ?? "video/mp4";
       let durationSec = record.durationSec;
-
-      // 1. Extração de áudio por URL (quando aplicável)
-      if (needsUrlExtract) {
-        if (!record.sourceUrl) {
-          throw new Error("URL de origem não informada para extração de mídia.");
-        }
-        setStep("url", "active", "Baixando mídia da URL...");
-        pushLog(`Baixando áudio de ${record.sourceUrl}`);
-        await updateProgress(2, "Baixando áudio da URL...", true);
-
-        const extracted = await extractUrl(record.sourceUrl);
-        if (signal.aborted) return;
-
-        storagePath = extracted.storagePath;
-        mimeType = extracted.mimeType;
-        durationSec = extracted.durationSec ?? durationSec;
-
-        setStep("url", "done", `${Math.max(1, Math.round(extracted.sizeBytes / (1024 * 1024)))} MB`);
-        pushLog(`Áudio baixado: ${extracted.title}`);
-        await mediaFileModel.updatePipelineState(mediaFileId, {
-          storagePath: extracted.storagePath,
-          originalName: extracted.originalName,
-          mimeType: extracted.mimeType,
-          sizeBytes: extracted.sizeBytes,
-          durationSec,
-          ...(record.title.startsWith("Mídia de ") ? { title: extracted.title } : {}),
-          progress: 10,
-        });
-        state.progress = 10;
-      }
 
       if (!storagePath) {
         throw new Error("Nenhum arquivo de mídia disponível para transcrição.");
@@ -248,9 +205,9 @@ class TranscriptionPipeline {
 
       const sourceAbsolutePath = resolveStoragePath(storagePath);
 
-      // 2. Extrair duração real via FFmpeg
+      // 1. Extrair duração real via FFmpeg
       setStep("metadata", "active", "Lendo metadados...");
-      await updateProgress(needsUrlExtract ? 12 : 4, "Analisando duração e formato da mídia...", true);
+      await updateProgress(4, "Analisando duração e formato da mídia...", true);
       if (durationSec === null) {
         const metadata = await probe(sourceAbsolutePath);
         if (metadata.durationSec !== null) {
@@ -260,10 +217,10 @@ class TranscriptionPipeline {
       }
       setStep("metadata", "done", durationSec ? formatDuration(durationSec) : "Duração não informada");
       pushLog(durationSec ? `Duração detectada: ${formatDuration(durationSec)}` : "Metadados verificados.");
-      await updateProgress(needsUrlExtract ? 15 : 8, "Metadados analisados.", true);
+      await updateProgress(8, "Metadados analisados.", true);
       if (signal.aborted) return;
 
-      // 3. Resolver provider e converter áudio para 16 kHz mono WAV
+      // 2. Resolver provider e converter áudio para 16 kHz mono WAV
       const provider = createProvider();
       setStep("convert", "active", "Convertendo para WAV 16 kHz mono...");
       pushLog(`Convertendo áudio com FFmpeg (provider: ${provider.name})...`);
@@ -297,9 +254,9 @@ class TranscriptionPipeline {
       pushLog("Áudio convertido com sucesso.");
       await updateProgress(convertEnd, `Iniciando transcrição (${provider.name})...`, true);
 
-      // 4. Transcrever via provider configurado (20% -> 88%)
+      // 3. Transcrever via provider configurado (20% -> 92%)
       const transcribeStart = 20;
-      const transcribeEnd = needsTranslation ? 85 : 92;
+      const transcribeEnd = 92;
       setStep("transcribe", "active", `Provider: ${provider.name}`);
 
       const result = await provider.transcribe({
@@ -331,23 +288,7 @@ class TranscriptionPipeline {
       pushLog(`Transcrição concluída: ${result.segments.length} trechos extraídos.`);
       await updateProgress(transcribeEnd, "Transcrição concluída.", true);
 
-      // 5. Tradução opcional dos segmentos
-      let translations: string[] | null = null;
-      if (record.translateTo && result.segments.length > 0) {
-        setStep("translate", "active", `Traduzindo ${result.segments.length} trechos...`);
-        pushLog(`Traduzindo transcrição para ${record.translateTo.toUpperCase()}...`);
-        await updateProgress(88, `Traduzindo segmentos para ${record.translateTo.toUpperCase()}...`, true);
-
-        translations = await translate(
-          result.segments.map((s) => s.text),
-          record.translateTo,
-        );
-        if (signal.aborted) return;
-        setStep("translate", "done", "Concluída");
-        pushLog("Tradução concluída.");
-      }
-
-      // 6. Persistir TranscriptSegment com labels de falantes
+      // 4. Persistir TranscriptSegment com labels de falantes
       setStep("save", "active", "Gravando no banco de dados...");
       await updateProgress(95, "Salvando segmentos da transcrição...", true);
 
@@ -361,13 +302,13 @@ class TranscriptionPipeline {
           speakerId: seg.speakerId,
           speakerLabel: seg.speakerId !== null ? (speakerMap.get(seg.speakerId) ?? null) : null,
           text: seg.text,
-          translatedText: translations ? (translations[idx] ?? null) : null,
+          translatedText: null,
           confidence: seg.confidence ?? null,
         })),
       );
       if (signal.aborted) return;
 
-      // 7. Concluir mídia
+      // 5. Concluir mídia
       setStep("save", "done", `${result.segments.length} salvos`);
       state.progress = 100;
       state.stage = "Transcrição concluída!";
@@ -403,7 +344,6 @@ class TranscriptionPipeline {
       if (tempAudioPath) {
         await rm(tempAudioPath, { force: true }).catch(() => undefined);
       }
-      // Mantém a telemetria por alguns minutos após término para leitura final do poller
       setTimeout(() => {
         if (!this.active.has(mediaFileId)) {
           this.telemetry.delete(mediaFileId);

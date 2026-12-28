@@ -1,22 +1,21 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { SUPPORTED_MEDIA_EXTENSIONS } from "@/lib/constants";
+import {
+  RECORDING_MEDIA_EXTENSIONS,
+  SUPPORTED_MEDIA_EXTENSIONS,
+  type MediaSourceType,
+} from "@/lib/constants";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/http";
 import { fileExtension } from "@/lib/url";
 
-export type StorageSubdir = "media" | "downloads" | "tmp";
+export type StorageSubdir = "media" | "tmp";
 
 export const SUPPORTED_MIME_PREFIXES = ["audio/", "video/"] as const;
 
 const MIME_BY_EXTENSION: Record<string, string> = {
-  ".mp3": "audio/mpeg",
-  ".wav": "audio/wav",
-  ".m4a": "audio/mp4",
   ".mp4": "video/mp4",
-  ".mov": "video/quicktime",
-  ".avi": "video/x-msvideo",
   ".webm": "audio/webm",
 };
 
@@ -38,11 +37,10 @@ export function resolveStoragePath(relativePath: string, root: string = storageR
   return resolved;
 }
 
-/** Garante a existência das subpastas padrão (`media/`, `downloads/`, `tmp/`). */
+/** Garante a existência das subpastas padrão (`media/`, `tmp/`). */
 export async function ensureStorageDirs(root: string = storageRoot()): Promise<void> {
   await Promise.all([
     mkdir(path.join(root, "media"), { recursive: true }),
-    mkdir(path.join(root, "downloads"), { recursive: true }),
     mkdir(path.join(root, "tmp"), { recursive: true }),
   ]);
 }
@@ -63,18 +61,30 @@ export function sanitizeFilename(rawName: string): string {
   return `${safeStem}${ext}`;
 }
 
-/** Valida extensão, MIME e tamanho máximo de um arquivo de mídia. */
+/**
+ * Valida extensão, MIME e tamanho máximo de um arquivo de mídia.
+ * - `UPLOAD`: aceita exclusivamente vídeos `.mp4`.
+ * - `RECORDING`: aceita `.webm` (gravação via microfone no navegador).
+ */
 export function validateMediaUpload(params: {
   fileName: string;
   mimeType?: string | null;
   sizeBytes: number;
+  sourceType?: MediaSourceType;
   maxUploadSizeMb?: number;
 }): { extension: string; mimeType: string } {
   const ext = fileExtension(params.fileName);
-  if (!(SUPPORTED_MEDIA_EXTENSIONS as readonly string[]).includes(ext)) {
+  const sourceType = params.sourceType ?? "UPLOAD";
+  const allowed: readonly string[] =
+    sourceType === "RECORDING"
+      ? [...RECORDING_MEDIA_EXTENSIONS, ...SUPPORTED_MEDIA_EXTENSIONS]
+      : SUPPORTED_MEDIA_EXTENSIONS;
+
+  if (!allowed.includes(ext)) {
+    const expected = sourceType === "RECORDING" ? ".webm" : ".mp4";
     throw new AppError(
       "UNSUPPORTED_MEDIA",
-      `Formato não suportado (${ext || "sem extensão"}). Use: ${SUPPORTED_MEDIA_EXTENSIONS.join(", ")}.`,
+      `Formato não suportado (${ext || "sem extensão"}). Envie um arquivo ${expected}.`,
     );
   }
 

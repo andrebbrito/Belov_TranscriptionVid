@@ -8,15 +8,16 @@ export const MEDIA_STATUS_LABEL: Record<MediaStatus, string> = {
   ERROR: "Erro",
 };
 
-export const MEDIA_SOURCE_TYPES = ["UPLOAD", "URL", "RECORDING"] as const;
+export const MEDIA_SOURCE_TYPES = ["UPLOAD", "RECORDING"] as const;
 export type MediaSourceType = (typeof MEDIA_SOURCE_TYPES)[number];
 
-export const DOWNLOAD_STATUSES = ["QUEUED", "PROCESSING", "COMPLETED", "ERROR", "EXPIRED"] as const;
-export type DownloadStatus = (typeof DOWNLOAD_STATUSES)[number];
+/** Extensões aceitas no upload de arquivos de vídeo. */
+export const SUPPORTED_MEDIA_EXTENSIONS = [".mp4"] as const;
 
-export const SUPPORTED_MEDIA_EXTENSIONS = [".mp3", ".wav", ".m4a", ".mp4", ".mov", ".avi", ".webm"] as const;
+/** Extensões aceitas exclusivamente para gravação ao vivo pelo microfone do navegador. */
+export const RECORDING_MEDIA_EXTENSIONS = [".webm"] as const;
 
-/** Idiomas oferecidos no Modal de Configurações de Transcrição (ISO 639-1). */
+/** Idiomas oferecidos nas Configurações de Transcrição (ISO 639-1). */
 export const LANGUAGES: { code: string; label: string }[] = [
   { code: "pt", label: "Português" },
   { code: "en", label: "Inglês" },
@@ -42,6 +43,3 @@ export const COLLECTION_COLORS = [
   "#0891b2",
   "#64748b",
 ];
-
-/** Evento de janela disparado quando a lista de downloads muda (widget recarrega imediatamente). */
-export const DOWNLOADS_CHANGED_EVENT = "downloads:changed";

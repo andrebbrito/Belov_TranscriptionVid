@@ -5,9 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { CollectionsGrid } from "@/components/dashboard/CollectionsGrid";
 import { FilesBrowser } from "@/components/dashboard/FilesBrowser";
-import { LibraryAskBar } from "@/components/dashboard/LibraryAskBar";
 import { MediaIngest, type IngestTab } from "@/components/dashboard/MediaIngest";
-import { QuickStartGrid, type QuickAction } from "@/components/dashboard/QuickStartGrid";
 import { TranscriptionSettingsModal, type PendingSource } from "@/components/media/TranscriptionSettingsModal";
 import type { CollectionDTO, DashboardDTO } from "@/lib/dto";
 
@@ -33,26 +31,14 @@ export function DashboardView({ recentCollections, recentMedia, tags, allCollect
   const [reloadKey, setReloadKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function onQuickAction(action: QuickAction) {
-    if (action === "new-collection") {
-      setCreateCollectionOpen(true);
-      return;
-    }
-    setIngestTab(action);
-    document.getElementById("arquivos")?.scrollIntoView({ behavior: "smooth" });
-  }
-
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-8 py-8">
       <header>
-        <h1 className="text-2xl font-semibold">Sua biblioteca de conhecimento</h1>
-        <p className="mt-1 text-sm text-slate-500">Transcreva, organize e explore suas gravações em um só lugar.</p>
-        <LibraryAskBar />
+        <h1 className="text-2xl font-semibold">Transcrição de vídeos e gravações</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Envie vídeos <code className="rounded bg-slate-100 px-1 text-xs">.mp4</code> ou grave pelo microfone e organize por coleções — 100% local.
+        </p>
       </header>
-
-      <Section title="Começar">
-        <QuickStartGrid onAction={onQuickAction} />
-      </Section>
 
       <Section
         title="Coleções recentes"

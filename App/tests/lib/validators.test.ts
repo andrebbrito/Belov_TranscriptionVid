@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createCollectionSchema, updateCollectionSchema } from "@/lib/validators/collection";
-import { listDownloadsQuerySchema } from "@/lib/validators/download";
 import { createMediaSchema, listMediaQuerySchema, updateMediaSchema } from "@/lib/validators/media";
 
 describe("collection validators", () => {
@@ -34,16 +33,15 @@ describe("media validators", () => {
     });
   });
 
-  it("exige sourceUrl quando sourceType = URL", () => {
-    const r = createMediaSchema.safeParse({ title: "Vídeo", sourceType: "URL" });
-    expect(r.success).toBe(false);
-    expect(createMediaSchema.safeParse({ title: "Vídeo", sourceType: "URL", sourceUrl: "https://youtu.be/x" }).success).toBe(true);
+  it("aceita UPLOAD e RECORDING e rejeita URL", () => {
+    expect(createMediaSchema.safeParse({ title: "Vídeo", sourceType: "UPLOAD" }).success).toBe(true);
+    expect(createMediaSchema.safeParse({ title: "Gravação", sourceType: "RECORDING" }).success).toBe(true);
+    expect(createMediaSchema.safeParse({ title: "Link", sourceType: "URL" }).success).toBe(false);
   });
 
   it("valida códigos de idioma", () => {
-    expect(createMediaSchema.safeParse({ title: "A", language: "pt", translateTo: "en" }).success).toBe(true);
+    expect(createMediaSchema.safeParse({ title: "A", language: "pt" }).success).toBe(true);
     expect(createMediaSchema.safeParse({ title: "A", language: "portugues" }).success).toBe(false);
-    expect(createMediaSchema.safeParse({ title: "A", translateTo: "auto" }).success).toBe(false);
   });
 
   it("update aceita collectionId null (remover da coleção) e rejeita corpo vazio", () => {
@@ -60,13 +58,5 @@ describe("media validators", () => {
     expect(listMediaQuerySchema.parse({})).toMatchObject({ page: 1, pageSize: 20 });
     expect(listMediaQuerySchema.safeParse({ pageSize: "500" }).success).toBe(false);
     expect(listMediaQuerySchema.safeParse({ status: "DONE" }).success).toBe(false);
-  });
-});
-
-describe("download validators", () => {
-  it("interpreta includeExpired", () => {
-    expect(listDownloadsQuerySchema.parse({}).includeExpired).toBe(false);
-    expect(listDownloadsQuerySchema.parse({ includeExpired: "true" }).includeExpired).toBe(true);
-    expect(listDownloadsQuerySchema.parse({ includeExpired: "0" }).includeExpired).toBe(false);
   });
 });

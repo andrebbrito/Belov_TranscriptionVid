@@ -2,17 +2,16 @@
 
 ## 1. Visão Geral
 - **Nome:** `Belov_TranscriptionVid` (nome de exibição: **Belov TranscriptionVid**)
-- **Objetivo:** Plataforma web de **biblioteca de conhecimento a partir de áudio e vídeo**: recebe mídia por upload, link ou gravação ao vivo; transcreve com timestamps, diarização de falantes e tradução opcional; permite editar, exportar e compartilhar a transcrição; gera resumos e responde perguntas com IA; e oferece um downloader de mídia com retenção de 7 dias. A experiência de uso (UX) é **inspirada no Clipto**, sem reaproveitar marca, textos proprietários ou assets de terceiros.
+- **Objetivo:** Plataforma web **100% local** de transcrição de vídeos `.mp4` e gravações de microfone: recebe mídia por upload de vídeo `.mp4` ou gravação ao vivo no navegador; organiza em **Coleções** (e tags); transcreve localmente (Whisper + FFmpeg) com barra de progresso em tempo real (`0% -> 100%`) e painel colapsável de etapas; permite reproduzir sincronizado, editar, renomear falantes, exportar e compartilhar a transcrição.
 - **Público-alvo:** uso interno Belov (MVP local, usuário único — ver Seção 6).
 - **Stack principal (ver ADR-002, ADR-003, ADR-004 em [`decisoes.md`](decisoes.md)):**
   - **Linguagem:** TypeScript (camada única front + back).
-  - **Framework:** Next.js (App Router) com Route Handlers em `src/app/api/`.
+  - **Framework:** Next.js (App Router) com Route Handlers em `App/src/app/api/`.
   - **UI:** React + Tailwind CSS.
   - **Persistência:** Prisma ORM + SQLite (MVP), schema portável para PostgreSQL.
   - **Validação:** Zod (entrada de Controllers e variáveis de ambiente).
-  - **Mídia:** FFmpeg (`fluent-ffmpeg` + `ffmpeg-static` como fallback) e `yt-dlp` (`yt-dlp-wrap`).
-  - **Transcrição:** padrão Strategy/Provider — `deepgram` (recomendado), `assemblyai`, `local` (Whisper), `mock`.
-  - **IA (resumo, chat, tradução):** abstração multi-provider — `openai`, `gemini`, `mock`.
+  - **Mídia:** FFmpeg (`fluent-ffmpeg` + `ffmpeg-static`).
+  - **Transcrição:** padrão Strategy/Provider — `local` (Whisper offline), `deepgram`, `assemblyai`, `mock`.
   - **Exportação:** `docx` (Word), `pdf-lib` (PDF), geradores próprios para `.txt`, `.md`, `.srt`, `.vtt`.
   - **Testes:** Vitest.
 
@@ -112,55 +111,43 @@ Belov_TranscriptionVid/
         └── validators/                 # Schemas Zod (collection, media, transcript, download, ai)
 ```
 
-## 4. Módulos Funcionais
+## 4. Módulos Funcionais (Escopo Local Enxuto)
 
-### 4.1 Shell e Dashboard (Fase 1)
-- **Sidebar:** logo Belov TranscriptionVid; Pesquisa Global (`Ctrl+K`, modal sobre títulos e texto das transcrições); **Início**; **Agentes** (*Anotador de reuniões* → `/recorder`, *Downloader de mídia* → `/downloader`); **Recursos** (*Todos os arquivos* → `/files`, *Coleções* → `/collections`, *Integrações/MCP* → `/integrations`).
-- **Dashboard (`/`):** cabeçalho *"Sua biblioteca de conhecimento"* e barra *"Use suas gravações com IA"* (perguntas sobre a biblioteca — Fase 4).
-  - **Começar** — 11 atalhos: Transcrever arquivo · Transcrever link · Gravar áudio · Anotador de reuniões · Baixar vídeo · Baixar áudio MP3 · Gerar legendas (SRT/VTT) · Resumir com IA · Perguntar à IA · Traduzir transcrição · Nova coleção.
+### 4.1 Shell e Dashboard
+- **Sidebar:** logo Belov TranscriptionVid; Pesquisa Global (`Ctrl+K`, modal sobre títulos e texto das transcrições); **Início** (`/`); **Gravar áudio** (`/recorder`); **Todos os arquivos** (`/files`); **Coleções** (`/collections`).
+- **Dashboard (`/`):**
   - **Coleções recentes** — cards com contagem de arquivos, menu `...` (renomear/excluir) e modal `+ Adicionar coleção`.
-  - **Arquivos recentes** — Dropzone com abas *Upload / Link / Microfone*; filtro por tags (pills); tabela: Nome, Coleção, Duração (`HH:MM:SS`), Status, Data de criação, Ação (**Ver** + menu `...`).
-  - **Modal de Configurações de Transcrição** — idioma de origem (ou `auto`), tradução (*Nenhum* ou idioma destino), diarização (on/off), coleção, tags, botão *"Iniciar transcrição"*.
-  - **Widget Lista de Downloads** — flutuante no canto inferior direito, com tempo restante até a expiração (7 dias).
-  - **Comportamento na Fase 1:** o Modal registra o item via `POST /api/media` com status `QUEUED` e as preferências de transcrição; o envio do arquivo e o processamento passam a ocorrer na Fase 2 (`/api/media/upload`, `/api/media/from-url`). A barra de IA aparece desabilitada ("Em breve") até a Fase 4. `/files/[id]` exibe os metadados do arquivo até o Workspace da Fase 3; `/recorder`, `/downloader` e `/integrations` são páginas-base.
+  - **Arquivos recentes** — Dropzone com abas **Upload (.mp4)** e **Microfone**; filtro por tags (pills); tabela: Nome, Coleção, Duração (`HH:MM:SS`), Status (com progresso ao vivo e etapa atual), Data de criação, Ação (**Ver** + menu `...`).
+  - **Modal de Configurações de Transcrição** — título, idioma de origem (ou `auto`), diarização (on/off), coleção, tags, botão *"Iniciar transcrição"*.
 - **Coleções padrão (seed):** *Debate*, *Interview*, *Learning*, *Consultation*, *Support Call*, *Vlog*.
 - **Tags padrão (seed):** *Reunião*, *Entrevista*, *Aula*, *Podcast*, *Atendimento*, *Importante*, *Revisar*.
 
-### 4.2 Ingestão e Pipeline de Transcrição (Fase 2)
-- **Entradas:** Upload local (`.mp3`, `.wav`, `.m4a`, `.mp4`, `.mov`, `.avi`, `.webm`); Link (YouTube, X/Twitter, TikTok, Instagram via `yt-dlp`); Gravação no navegador (`MediaRecorder`, medidor de nível, cronômetro, *"Salvar e transcrever"*).
-- **Pipeline assíncrono** (`pipeline.service.ts`): extrai duração (FFmpeg) → converte para áudio mono → chama o provider configurado → traduz (opcional) → persiste `TranscriptSegment`.
-- **Ciclo de status:** `QUEUED` (*Na fila*) → `PROCESSING` (*Processando*) → `COMPLETED` (*Concluído*) | `ERROR` (*Erro*). O Dashboard acompanha por polling controlado de `GET /api/media/[id]/status`.
-- Fila em processo (in-memory, concorrência configurável); ao reiniciar o servidor, itens em `PROCESSING` voltam a `QUEUED`.
+### 4.2 Ingestão e Pipeline Local de Transcrição
+- **Entradas:** Upload de vídeo `.mp4` e Gravação no navegador (`MediaRecorder`, `.webm`, medidor de nível, cronômetro, *"Salvar e transcrever"*).
+- **Pipeline assíncrono** (`pipeline.service.ts`): extrai duração (FFmpeg com fallback via `ffmpeg -i`) → converte para áudio WAV 16 kHz mono → chama o provider configurado (Whisper local com leitura de timestamps ao vivo via `spawn`) → persiste `TranscriptSegment`.
+- **Ciclo de status:** `QUEUED` (*Na fila*) → `PROCESSING` (*Processando*, `0% -> 100%` com etapas e log colapsável em `TranscriptionProgressCard`) → `COMPLETED` (*Concluído*) | `ERROR` (*Erro*). Excluir arquivo em andamento cancela imediatamente o processo filho.
 
-### 4.3 Workspace, Exportação e Compartilhamento (Fase 3)
-- **Workspace (`/files/[id]`):** player de áudio/vídeo com streaming HTTP `Range`; clique no timestamp posiciona o player; destaque do segmento ativo; edição inline de texto; renomeação de falante em lote por `speakerId`.
-- **Exportação:** `.docx`, `.txt`, `.md`, `.pdf`, `.srt`, `.vtt` com opções *Marcadores de Tempo*, *ID do Falante*, *Resumo da IA*, *Versão Traduzida*; interface preparada para `.xml`/`.fcpxml`; download da mídia original.
+### 4.3 Workspace, Exportação e Compartilhamento
+- **Workspace (`/files/[id]`):** player de vídeo/áudio com streaming HTTP `Range` (`206` com cancelamento seguro); clique no timestamp posiciona o player; destaque do segmento ativo; edição inline de texto; renomeação de falante em lote por `speakerId`.
+- **Exportação:** `.docx`, `.txt`, `.md`, `.pdf`, `.srt`, `.vtt` com opções *Marcadores de Tempo* e *ID do Falante*; download da mídia original.
 - **Compartilhamento:** geração/revogação de `shareToken`; botão *"COPIAR LINK"*; página `/share/[token]` somente leitura (player + transcrição sincronizados, sem ações de edição).
-- **Regras de implementação:** o Workspace só exibe player/transcrição quando o status é `COMPLETED` (em `QUEUED`/`PROCESSING` a página se atualiza automaticamente); apenas mídias `COMPLETED` podem ser compartilhadas (`409` caso contrário); a página pública é renderizada sem Sidebar e sem widget de downloads; o PDF usa fontes padrão (WinAnsi) e substitui por `?` caracteres não suportados (ex.: CJK).
 
-### 4.4 IA e Downloader de Mídia (Fase 4)
-- **Resumo:** estilos `SIMPLE` (*Visão geral simples*), `BY_SPEAKER` (*Por falante*), `BY_FILE_TYPE` (*Por tipo de arquivo*), contendo tópicos, pontos-chave e próximos passos; botão copiar.
-- **Chat:** grounding estrito nos segmentos da transcrição atual; ações **Copiar**, **Regenerar** e **Fixar ao texto original** (vínculo com segmento).
-- **Pergunta à biblioteca:** barra *"Use suas gravações com IA"* no Dashboard.
-- **Downloader (`/downloader`):** análise da URL (metadados, thumbnail, formatos); Vídeo MP4 `360p`, `480p`, `720p`, `1080p`, `1440p` (2K), `2160p` (4K) com áudio, e Áudio MP3 alta qualidade; execução assíncrona; arquivos disponíveis por 7 dias e removidos pela rotina de limpeza (histórico mantido com status `EXPIRED`).
-- **Regras de implementação:** citações `[#n]` nas respostas do chat viram atalhos clicáveis para o trecho; "Fixar ao texto original" usa o primeiro trecho citado (ou o mais relevante); regenerar uma resposta desfaz a fixação; links de fontes da biblioteca abrem `/files/[id]?t=<ms>`; o Downloader só oferece resoluções até a maior altura reportada pela fonte; jobs interrompidos por reinício voltam à fila; o widget consulta a cada 3 s enquanto houver download em andamento. Com `AI_PROVIDER=mock` o resumo e o chat são extrativos e determinísticos (ADR-005).
-
-### 4.5 Convenções de Tempo
+### 4.4 Convenções de Tempo
 - Persistência em **milissegundos** (`startMs`, `endMs`) e duração de mídia em **segundos** (`durationSec`).
 - Exibição: duração `HH:MM:SS`; timestamps `MM:SS` (mídia < 1h) ou `HH:MM:SS`; SRT `HH:MM:SS,mmm`; VTT `HH:MM:SS.mmm`.
 
 ## 5. Índice de Documentos em `specs/projeto/`
 - [`projeto.md`](projeto.md) — Identidade, visão geral, arquitetura, estrutura de pastas e módulos.
-- [`contratos.md`](contratos.md) — Rotas da API, schema Prisma, interfaces de providers (transcrição, IA, downloader, exportação).
+- [`contratos.md`](contratos.md) — Rotas da API, schema Prisma, interfaces de providers (transcrição e exportação).
 - [`ambientes.md`](ambientes.md) — Pré-requisitos, ambientes e variáveis de ambiente (sem segredos).
 - [`decisoes.md`](decisoes.md) — Registro histórico de decisões (ADRs).
 
-## 6. Fora de Escopo do MVP
+## 6. Fora de Escopo (100% Local)
 - Autenticação e multiusuário (MVP local, usuário único; links `/share/[token]` são a única forma de acesso externo).
-- Armazenamento em nuvem (S3 etc.) e filas distribuídas (Redis/BullMQ) — previstos como evolução.
-- Integrações/MCP: apenas página placeholder.
+- Armazenamento em nuvem (S3 etc.) e filas distribuídas (Redis/BullMQ).
+- Recursos externos/não-locais removidos na limpeza: Downloader de mídia, transcrição por Link/URL, Chat/Resumo/Pergunta à IA, Tradução e Integrações/MCP.
 
-## 7. Comandos Principais
+## 7. Comandos Principais (em `App/`)
 | Ação | Comando |
 |---|---|
 | Instalar dependências | `npm install` |
@@ -171,4 +158,3 @@ Belov_TranscriptionVid/
 | Lint | `npm run lint` |
 | Testes | `npm test` (Vitest) |
 | Build de produção | `npm run build` e `npm start` |
-| Limpar downloads expirados | `npm run cleanup:downloads` |

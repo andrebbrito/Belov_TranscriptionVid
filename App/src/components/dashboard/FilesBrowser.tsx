@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagPill } from "@/components/ui/TagPill";
 import { apiFetch } from "@/lib/api-client";
-import type { MediaFileDTO, MediaStatusDTO, Paginated, TagDTO } from "@/lib/dto";
+import type { CollectionDTO, MediaFileDTO, MediaStatusDTO, Paginated, TagDTO } from "@/lib/dto";
 import { formatDateTime } from "@/lib/time";
 
 type Props = {
@@ -31,6 +31,8 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<MediaFileDTO | null>(null);
+  const [collections, setCollections] = useState<CollectionDTO[]>([]);
+  const [savingCollectionId, setSavingCollectionId] = useState<string | null>(null);
   const firstRun = useRef(true);
   const seq = useRef(0);
 
@@ -61,6 +63,43 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
     void reload(selectedTags);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<CollectionDTO[]>("/api/collections")
+      .then((list) => {
+        if (!cancelled) setCollections([...list].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")));
+      })
+      .catch(() => {
+        /* seletor continua mostrando apenas a coleção atual */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function changeCollection(m: MediaFileDTO, value: string) {
+    const nextId = value || null;
+    if ((m.collection?.id ?? null) === nextId) return;
+    setSavingCollectionId(m.id);
+    try {
+      const updated = await apiFetch<MediaFileDTO>(`/api/media/${m.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ collectionId: nextId }),
+      });
+      setItems((cur) =>
+        collectionId && updated.collection?.id !== collectionId
+          ? cur.filter((i) => i.id !== m.id)
+          : cur.map((i) => (i.id === updated.id ? updated : i)),
+      );
+      setError(null);
+      router.refresh();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSavingCollectionId(null);
+    }
+  }
 
   // Polling controlado para arquivos em andamento (QUEUED / PROCESSING)
   const pendingIdsKey = items
@@ -199,7 +238,14 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
                     </div>
                   )}
                 </td>
-                <td className="px-4 py-3 text-slate-600">{m.collection?.name ?? "—"}</td>
+                <td className="px-4 py-3">
+                  <CollectionSelect
+                    media={m}
+                    collections={collections}
+                    saving={savingCollectionId === m.id}
+                    onChange={(value) => void changeCollection(m, value)}
+                  />
+                </td>
                 <td className="px-4 py-3 font-mono text-xs text-slate-600">{m.durationLabel}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-col gap-1">
@@ -249,6 +295,42 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
         }}
       />
     </div>
+  );
+}
+
+/** Seletor inline da coleção do arquivo (uma coleção por arquivo; vazio = "Sem coleção"). */
+function CollectionSelect({
+  media,
+  collections,
+  saving,
+  onChange,
+}: {
+  media: MediaFileDTO;
+  collections: CollectionDTO[];
+  saving: boolean;
+  onChange: (value: string) => void;
+}) {
+  const current = media.collection;
+  // Garante que a coleção atual apareça mesmo antes da lista carregar.
+  const options = current && !collections.some((c) => c.id === current.id) ? [current, ...collections] : collections;
+  return (
+    <select
+      aria-label={`Coleção de ${media.title}`}
+      title={current ? `Coleção: ${current.name}` : "Sem coleção — clique para classificar"}
+      className={`max-w-[180px] cursor-pointer truncate rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-slate-200 hover:bg-white focus:border-brand-500 focus:outline-none disabled:cursor-wait disabled:opacity-60 ${
+        current ? "text-slate-600" : "italic text-slate-400"
+      }`}
+      value={current?.id ?? ""}
+      disabled={saving}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value="">Sem coleção</option>
+      {options.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.name}
+        </option>
+      ))}
+    </select>
   );
 }
 

@@ -63,7 +63,8 @@
 | 4 | GET | `/api/downloads/[id]/file` | Baixa arquivo (até `expiresAt`) | — | arquivo binário; `404` se expirado |
 | 4 | DELETE | `/api/downloads/[id]` | Remove job e arquivo | — | 204 |
 
-**Páginas (Views):** `/`, `/files`, `/files/[id]`, `/collections`, `/collections/[id]`, `/recorder`, `/downloader`, `/integrations`, `/share/[token]` (pública, somente leitura).
+**Páginas ativas (Views):** `/`, `/files`, `/files/[id]`, `/collections`, `/collections/[id]`, `/recorder`, `/share/[token]` (pública, somente leitura).
+*(Recursos removidos na limpeza para foco 100% local: `/downloader`, `/integrations`, `/api/downloads/*`, `/api/media/from-url`, `/api/library/ask`, `/api/media/[id]/summary`, `/api/media/[id]/chat/*`.)*
 
 ### 1.3 Tipos de Entrada Compartilhados
 ```ts

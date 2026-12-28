@@ -11,7 +11,6 @@ export type PendingSource = {
   sourceType: MediaSourceType;
   title: string;
   originalName?: string;
-  sourceUrl?: string;
   file?: File;
 };
 
@@ -23,13 +22,13 @@ type Props = {
   onCreated: (media: MediaFileDTO) => void;
 };
 
-/** Modal de Configurações de Transcrição: idioma, tradução, diarização, coleção e tags. */
+/** Modal de Configurações de Transcrição: idioma, diarização, coleção e tags. */
 export function TranscriptionSettingsModal({ source, collections, tags, onClose, onCreated }: Props) {
   return (
     <Modal open={source !== null} title="Configurações de transcrição" onClose={onClose}>
       {source && (
         <SettingsForm
-          key={`${source.sourceType}:${source.originalName ?? source.sourceUrl ?? source.title}`}
+          key={`${source.sourceType}:${source.originalName ?? source.title}`}
           source={source}
           collections={collections}
           tags={tags}
@@ -44,7 +43,6 @@ export function TranscriptionSettingsModal({ source, collections, tags, onClose,
 function SettingsForm({ source, collections, tags, onClose, onCreated }: Props & { source: PendingSource }) {
   const [title, setTitle] = useState(source.title);
   const [language, setLanguage] = useState("auto");
-  const [translateTo, setTranslateTo] = useState("");
   const [diarization, setDiarization] = useState(true);
   const [collectionId, setCollectionId] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
@@ -61,7 +59,7 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
       const settings = {
         title: title.trim(),
         language,
-        translateTo: translateTo || null,
+        translateTo: null,
         diarization,
         collectionId: collectionId || null,
         tagIds,
@@ -77,21 +75,14 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
           method: "POST",
           body: form,
         });
-      } else if (source.sourceType === "URL" && source.sourceUrl) {
-        media = await apiFetch<MediaFileDTO>("/api/media/from-url", {
-          method: "POST",
-          body: JSON.stringify({ url: source.sourceUrl, settings }),
-        });
       } else {
         media = await apiFetch<MediaFileDTO>("/api/media", {
           method: "POST",
           body: JSON.stringify({
             title: settings.title,
             sourceType: source.sourceType,
-            sourceUrl: source.sourceUrl ?? null,
             originalName: source.originalName ?? null,
             language: settings.language,
-            translateTo: settings.translateTo,
             diarization: settings.diarization,
             collectionId: settings.collectionId,
             tagIds: settings.tagIds,
@@ -112,7 +103,6 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
       <div>
         <label className="label" htmlFor="ts-title">Título</label>
         <input id="ts-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
-        {source.sourceUrl && <p className="mt-1 truncate text-xs text-slate-400">{source.sourceUrl}</p>}
         {source.file && (
           <p className="mt-1 text-xs text-slate-400">
             {source.file.name} · {(source.file.size / (1024 * 1024)).toFixed(2)} MB
@@ -120,31 +110,20 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor="ts-lang">Idioma de origem</label>
-          <select id="ts-lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="auto">Detectar automaticamente</option>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label" htmlFor="ts-translate">Tradução</label>
-          <select id="ts-translate" className="input" value={translateTo} onChange={(e) => setTranslateTo(e.target.value)}>
-            <option value="">Nenhum</option>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label className="label" htmlFor="ts-lang">Idioma de origem</label>
+        <select id="ts-lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
+          <option value="auto">Detectar automaticamente</option>
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code}>{l.label}</option>
+          ))}
+        </select>
       </div>
 
       <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5">
         <span>
           <span className="block text-sm font-medium">Diarização de falantes</span>
-          <span className="block text-xs text-slate-500">Identifica quem está falando em cada trecho</span>
+          <span className="block text-xs text-slate-500">Identifica quem está falando em cada trecho (quando suportado)</span>
         </span>
         <input
           type="checkbox"
