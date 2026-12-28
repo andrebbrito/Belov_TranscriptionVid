@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagPill } from "@/components/ui/TagPill";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { StatusPoller } from "@/components/workspace/StatusPoller";
 import { SummaryPanel } from "@/components/workspace/SummaryPanel";
+import { TranscriptionProgressCard } from "@/components/workspace/TranscriptionProgressCard";
 import { Workspace } from "@/components/workspace/Workspace";
 import { LANGUAGES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/time";
@@ -44,11 +44,8 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
         chatMessageModel.listByMedia(id),
       ])
     : [[], [], []];
-  const inProgress = media.status === "QUEUED" || media.status === "PROCESSING";
-
   return (
     <div className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
-      <StatusPoller active={inProgress} />
       <Link href="/files" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
         <ArrowLeft size={14} /> Todos os arquivos
       </Link>
@@ -85,20 +82,15 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
           bottom={<ChatPanel initialMessages={messages} />}
         />
       ) : (
-        <div className="card px-6 py-12 text-center text-sm text-slate-500">
-          {inProgress && (
-            <>
-              <p className="font-medium text-slate-700">Transcrição em andamento ({media.progress}%)</p>
-              <div className="mx-auto mt-3 h-2 w-64 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full bg-brand-500 transition-all" style={{ width: `${media.progress}%` }} />
-              </div>
-              <p className="mt-3">Esta página será atualizada automaticamente ao concluir.</p>
-            </>
-          )}
-          {media.status === "ERROR" && (
-            <p className="text-red-600">Falha na transcrição: {media.errorMessage ?? "erro desconhecido"}</p>
-          )}
-        </div>
+        <TranscriptionProgressCard
+          mediaId={media.id}
+          initialStatus={media.status}
+          initialProgress={media.progress}
+          initialError={media.errorMessage}
+          language={media.language}
+          translateTo={media.translateTo}
+          diarization={media.diarization}
+        />
       )}
     </div>
   );

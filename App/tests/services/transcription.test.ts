@@ -18,6 +18,8 @@ import { resetEnvCache } from "@/lib/env";
 import { mediaFileModel } from "@/models/mediaFile.model";
 import { transcriptSegmentModel } from "@/models/transcriptSegment.model";
 import { translationService } from "@/services/ai/translation.service";
+import { parseFfmpegProbeOutput } from "@/services/media/ffmpeg.service";
+import { buildWhisperEnv, parseWhisperOutputLine } from "@/services/transcription/local-whisper.provider";
 import { MockTranscriptionProvider } from "@/services/transcription/mock.provider";
 import { buildSpeakerLabels, transcriptionPipeline } from "@/services/transcription/pipeline.service";
 import { createTranscriptionProvider } from "@/services/transcription/transcription.factory";
@@ -81,6 +83,49 @@ describe("Transcription providers e factory", () => {
     const translated = await translationService.translateBatch(["Olá", "Mundo"], "en");
     expect(translated).toEqual(["[EN] Olá", "[EN] Mundo"]);
   });
+
+  it("buildWhisperEnv injeta diretório do ffmpeg no PATH e define PYTHONIOENCODING=utf-8", () => {
+    const env = buildWhisperEnv({ PATH: "/usr/bin" }, "/opt/ffmpeg/ffmpeg");
+    expect(env.PYTHONIOENCODING).toBe("utf-8");
+    expect(env.PYTHONUNBUFFERED).toBe("1");
+    expect(env.PATH).toContain("/opt/ffmpeg");
+  });
+
+  it("parseFfmpegProbeOutput extrai duração e presença de vídeo do stderr do ffmpeg", () => {
+    const sample = `
+      Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'reuniao.mp4':
+        Duration: 00:12:34.50, start: 0.000000, bitrate: 1024 kb/s
+        Stream #0:0[0x1](und): Video: h264
+        Stream #0:1[0x2](und): Audio: aac
+    `;
+    const parsed = parseFfmpegProbeOutput(sample);
+    expect(parsed.durationSec).toBe(754.5);
+    expect(parsed.hasVideo).toBe(true);
+    expect(parsed.mimeType).toBe("video/mp4");
+  });
+
+  it("parseWhisperOutputLine reconhece segmentos, idioma detectado e progresso de download", () => {
+    expect(parseWhisperOutputLine("[00:05.000 --> 00:12.500] Bom dia pessoal")).toEqual({
+      type: "segment",
+      endSec: 12.5,
+      timestampLabel: "00:12",
+      text: "Bom dia pessoal",
+    });
+    expect(parseWhisperOutputLine("[01:02:10.000 --> 01:02:15.000] Parte final")).toEqual({
+      type: "segment",
+      endSec: 3735,
+      timestampLabel: "01:02:15",
+      text: "Parte final",
+    });
+    expect(parseWhisperOutputLine("Detected language: Portuguese")).toEqual({
+      type: "language",
+      language: "Portuguese",
+    });
+    expect(parseWhisperOutputLine(" 48%|####      | 66M/139M [00:02<00:02]")).toEqual({
+      type: "download",
+      percent: 48,
+    });
+  });
 });
 
 describe("transcriptionPipeline.processOne", () => {
@@ -128,6 +173,11 @@ describe("transcriptionPipeline.processOne", () => {
         provider: "mock",
       }),
     );
+
+    const telemetry = transcriptionPipeline.getTelemetry("m1");
+    expect(telemetry?.progress).toBe(100);
+    expect(telemetry?.steps.every((s) => s.status === "done")).toBe(true);
+    expect((telemetry?.logs.length ?? 0)).toBeGreaterThan(0);
   });
 
   it("marca status ERROR quando o provider falha", async () => {

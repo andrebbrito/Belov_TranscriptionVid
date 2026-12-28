@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, Languages, Share2 } from "lucide-react";
+import { AlertTriangle, Download, Languages, RefreshCw, Share2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { ExportModal } from "@/components/workspace/ExportModal";
@@ -44,6 +45,7 @@ type Props = {
 
 /** Workspace da transcrição: player sincronizado, edição inline, falantes, exportação e compartilhamento. */
 export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: initialHasSummary = false, initialSeekMs, side, bottom }: Props) {
+  const router = useRouter();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [segments, setSegments] = useState(initialSegments);
   const [currentMs, setCurrentMs] = useState(initialSeekMs ?? 0);
@@ -57,6 +59,27 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
   const [isShared, setIsShared] = useState(media.isShared);
   const [rename, setRename] = useState<{ speakerId: string; value: string } | null>(null);
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [retranscribing, setRetranscribing] = useState(false);
+  const [retranscribeError, setRetranscribeError] = useState<string | null>(null);
+
+  const handleRetranscribe = async () => {
+    setRetranscribing(true);
+    setRetranscribeError(null);
+    try {
+      await apiFetch(`/api/media/${media.id}/transcribe`, {
+        method: "POST",
+        body: JSON.stringify({
+          language: media.language,
+          translateTo: media.translateTo,
+          diarization: media.diarization,
+        }),
+      });
+      router.refresh();
+    } catch (err) {
+      setRetranscribeError((err as Error).message);
+      setRetranscribing(false);
+    }
+  };
 
   const durationMs = (media.durationSec ?? 0) * 1000 || segments.at(-1)?.endMs || 0;
   const activeId = useMemo(() => findActiveSegmentId(segments, currentMs), [segments, currentMs]);
@@ -110,6 +133,33 @@ export function Workspace({ media, hasMediaFile, initialSegments, hasSummary: in
 
   return (
     <WorkspaceContext.Provider value={api}>
+      {media.provider === "mock" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-medium">Transcrição em modo demonstração (mock)</p>
+              <p className="text-xs text-amber-800">
+                Estes trechos são simulados. Para transcrever o áudio completo real, configure{" "}
+                <code className="rounded bg-amber-100 px-1">TRANSCRIPTION_PROVIDER</code> (<code>deepgram</code>,{" "}
+                <code>assemblyai</code> ou <code>local</code>) em <code className="rounded bg-amber-100 px-1">App/.env</code>,
+                reinicie o servidor e clique em <strong>Re-transcrever</strong>.
+              </p>
+              {retranscribeError && <p className="mt-1 text-xs text-red-700">{retranscribeError}</p>}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-secondary shrink-0 border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+            disabled={retranscribing}
+            onClick={() => void handleRetranscribe()}
+          >
+            <RefreshCw size={14} className={retranscribing ? "animate-spin" : ""} />
+            {retranscribing ? "Enfileirando..." : "Re-transcrever"}
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         {hasTranslation && (
           <button

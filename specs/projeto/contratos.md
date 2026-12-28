@@ -40,7 +40,7 @@
 | 2 | POST | `/api/media/upload` | Upload + início da transcrição | `multipart/form-data`: `file`, `settings` (JSON `TranscriptionSettings`) | `MediaFileDTO` (202) |
 | 2 | POST | `/api/media/from-url` | Transcrição a partir de link | `{ url, settings: TranscriptionSettings }` | `MediaFileDTO` (202) |
 | 2 | POST | `/api/media/[id]/transcribe` | (Re)inicia transcrição | `TranscriptionSettings` | `MediaFileDTO` (202) |
-| 2 | GET | `/api/media/[id]/status` | Status para polling | — | `{ id, status, progress, errorMessage }` |
+| 2 | GET | `/api/media/[id]/status` | Status para polling | — | `{ id, status, progress, errorMessage, stage?, steps?, logs? }` |
 | 3 | GET | `/api/media/[id]/stream` | Streaming com HTTP `Range` | header `Range?` | bytes (`206 Partial Content` / `200`) |
 | 3 | GET | `/api/media/[id]/transcript` | Segmentos ordenados | — | `TranscriptSegmentDTO[]` |
 | 3 | PATCH | `/api/transcripts/[segmentId]` | Edita texto do segmento | `{ text?, translatedText? }` | `TranscriptSegmentDTO` |
@@ -260,11 +260,20 @@ model DownloadJob {
 ```ts
 export type TranscriptionProviderName = "deepgram" | "assemblyai" | "local" | "mock";
 
+export interface TranscriptionProgressEvent {
+  percent?: number;           // 0..100 dentro da etapa de transcrição
+  stage?: string;             // descrição humana do trecho/subetapa atual
+  logLine?: string;           // linha de log ao vivo
+}
+
 export interface TranscriptionInput {
   audioPath: string;          // arquivo de áudio convertido (absoluto, local)
   mimeType: string;
   language: string | "auto";
   diarization: boolean;
+  durationSec?: number | null;
+  onProgress?: (event: TranscriptionProgressEvent) => void;
+  signal?: AbortSignal;
 }
 
 export interface ProviderSegment {

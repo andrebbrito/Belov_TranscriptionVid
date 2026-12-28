@@ -1,8 +1,61 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
 import { AppError } from "@/lib/http";
 import { contentDisposition, parseRangeHeader } from "@/lib/range";
+
+/**
+ * Converte um Node ReadStream em Web ReadableStream tratando cancelamento/aborto
+ * do cliente sem disparar `ERR_INVALID_STATE: Controller is already closed`.
+ */
+function toSafeWebStream(nodeStream: ReturnType<typeof createReadStream>): ReadableStream<Uint8Array> {
+  let closed = false;
+
+  const cleanup = () => {
+    nodeStream.removeAllListeners();
+    if (!nodeStream.destroyed) {
+      nodeStream.destroy();
+    }
+  };
+
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      nodeStream.on("data", (chunk: string | Buffer) => {
+        if (closed) return;
+        try {
+          const bytes = typeof chunk === "string" ? Buffer.from(chunk) : new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+          controller.enqueue(bytes);
+        } catch {
+          closed = true;
+          cleanup();
+        }
+      });
+
+      nodeStream.on("end", () => {
+        if (closed) return;
+        closed = true;
+        try {
+          controller.close();
+        } catch {
+          // Já fechado pelo cliente
+        }
+      });
+
+      nodeStream.on("error", (err) => {
+        if (closed) return;
+        closed = true;
+        try {
+          controller.error(err);
+        } catch {
+          // Já fechado pelo cliente
+        }
+      });
+    },
+    cancel() {
+      closed = true;
+      cleanup();
+    },
+  });
+}
 
 /**
  * Cria uma Response de streaming de arquivo local com suporte a HTTP `Range`
@@ -43,6 +96,6 @@ export async function createFileResponse(params: {
 
   if (size === 0) return new Response(null, { status: 200, headers });
   const nodeStream = createReadStream(params.absolutePath, { start, end });
-  const body = Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>;
+  const body = toSafeWebStream(nodeStream);
   return new Response(body, { status: range ? 206 : 200, headers });
 }

@@ -491,6 +491,37 @@
           </summary>
           <div class="dia-conteudo">
             <!-- ATIVIDADES 27: inserir nova atividade logo abaixo desta linha -->
+            <details class="atividade" data-tarefa="20261227 - 21-28 - progresso-real-etapas-e-painel-colapsavel-transcricao">
+              <summary><span class="hora">21:32</span><span class="titulo">20261227 - 21-28 — Progresso real a partir de 0%, etapas ao vivo, cancelamento e painel colapsável</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Adicionado fallback de extração de duração via <code>ffmpeg -i</code> (<code>parseFfmpegProbeOutput</code>) em <code>App/src/services/media/ffmpeg.service.ts</code>, garantindo duração real mesmo sem <code>ffprobe</code> no <code>ffmpeg-static</code>, além de progresso e cancelamento via <code>AbortSignal</code> na conversão de áudio.</li>
+                <li>Refatorado <code>App/src/services/transcription/local-whisper.provider.ts</code> para <code>spawn</code> com <code>PYTHONUNBUFFERED=1</code> e <code>parseWhisperOutputLine()</code>, transmitindo progresso real a partir dos timestamps em tempo real e encerrando a árvore de processos (<code>taskkill /T /F</code> no Windows) ao cancelar.</li>
+                <li>Adicionada telemetria em tempo real (iniciando em 0%: <code>stage</code>, <code>steps</code>, <code>logs</code>) e <code>cancel(id)</code> em <code>App/src/services/transcription/pipeline.service.ts</code>, expostos via <code>GET /api/media/[id]/status</code> e acionados em <code>DELETE /api/media/[id]</code>.</li>
+                <li>Criado componente colapsável <code>App/src/components/workspace/TranscriptionProgressCard.tsx</code> no Workspace (barra 0%–100%, etapa atual, botão <em>Ocultar detalhes / Ver detalhes do processo</em> com checklist de etapas e log ao vivo) e atualizada a tabela em <code>FilesBrowser.tsx</code>.</li>
+                <li>Arquivos criados/alterados: <code>specs/projeto/contratos.md</code>, <code>App/src/lib/dto.ts</code>, <code>App/src/services/media/ffmpeg.service.ts</code>, <code>App/src/services/transcription/{transcription.interface,local-whisper.provider,pipeline.service}.ts</code>, <code>App/src/controllers/media.controller.ts</code>, <code>App/src/components/workspace/TranscriptionProgressCard.tsx</code>, <code>App/src/app/files/[id]/page.tsx</code>, <code>App/src/components/dashboard/FilesBrowser.tsx</code>, <code>App/tests/**</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK; <code>npm test</code> 138/138 testes aprovados (16 arquivos); <code>npm run build</code> OK sem avisos.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 21-15 - configurar-whisper-local-e-path-ffmpeg">
+              <summary><span class="hora">21:20</span><span class="titulo">20261227 - 21-15 — Configurar Whisper local (openai-whisper) e integração de PATH com ffmpeg-static</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Instalado <code>openai-whisper</code> localmente via Python e configurado <code>App/.env</code> (ignorado no Git) com <code>TRANSCRIPTION_PROVIDER="local"</code>, <code>LOCAL_WHISPER_MODEL="base"</code> e caminho local do CLI em <code>LOCAL_WHISPER_COMMAND</code>.</li>
+                <li>Atualizado <code>App/src/services/transcription/local-whisper.provider.ts</code> com <code>buildWhisperEnv()</code> para injetar o diretório do <code>ffmpeg-static</code> no <code>PATH</code> do processo filho e definir <code>PYTHONIOENCODING=utf-8</code>.</li>
+                <li>Adicionado teste unitário para <code>buildWhisperEnv()</code> em <code>App/tests/services/transcription.test.ts</code> e reiniciado servidor local em <code>http://localhost:3000</code>.</li>
+                <li>Arquivos criados/alterados: <code>App/src/services/transcription/local-whisper.provider.ts</code>, <code>App/tests/services/transcription.test.ts</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK; <code>npm test</code> 136/136 testes aprovados (16 arquivos); <code>npm run build</code> OK sem avisos.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261227 - 20-42 - corrigir-hidratacao-streaming-e-aviso-modo-mock">
+              <summary><span class="hora">20:46</span><span class="titulo">20261227 - 20-42 — Corrigir hidratação (extensões), streaming abortado e aviso de modo mock</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Adicionado <code>suppressHydrationWarning</code> em <code>&lt;html&gt;</code> e <code>&lt;body&gt;</code> em <code>App/src/app/layout.tsx</code> para evitar erros de hidratação causados por atributos injetados por extensões de navegador (ex.: CocoCut).</li>
+                <li>Substituído <code>Readable.toWeb(nodeStream)</code> em <code>App/src/services/media/stream.service.ts</code> por <code>toSafeWebStream</code> com controle de fechamento e <code>destroy()</code> em <code>cancel()</code>, eliminando <code>ERR_INVALID_STATE: Controller is already closed</code> durante seeks/abortos em <code>206 Partial Content</code>.</li>
+                <li>Adicionado banner informativo no Workspace (<code>App/src/components/workspace/Workspace.tsx</code>) quando <code>media.provider === "mock"</code>, orientando a configuração de provider real em <code>App/.env</code> com botão <strong>Re-transcrever</strong> (<code>POST /api/media/[id]/transcribe</code>).</li>
+                <li>Arquivos criados/alterados: <code>App/src/app/layout.tsx</code>, <code>App/src/services/media/stream.service.ts</code>, <code>App/src/components/workspace/Workspace.tsx</code>, <code>App/tests/services/stream.service.test.ts</code></li>
+                <li>Resultado: <code>npx tsc --noEmit</code> OK; <code>npm run lint</code> OK; <code>npm test</code> 135/135 testes aprovados (16 arquivos); <code>npm run build</code> OK sem avisos.</li>
+              </ul>
+            </details>
             <details class="atividade" data-tarefa="20261227 - 17-48 - 05-fase-4-ia-resumo-chat-e-downloader-midia" data-duracao="11">
               <summary><span class="hora">20:29</span><span class="titulo">20261227 - 17-48 — Fase 4: IA (Resumo estruturado e Chat) e Downloader de mídia com expiração de 7 dias</span><span class="selos"><span class="llm">Claude Opus 5.5</span><span class="usuario">André Brito</span></span></summary>
               <ul>

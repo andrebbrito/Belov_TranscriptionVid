@@ -26,6 +26,7 @@ type Props = {
 export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, reloadKey = 0 }: Props) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
+  const [stagesById, setStagesById] = useState<Record<string, string>>({});
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +100,14 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
             return { ...item, status: st.status, progress: st.progress, errorMessage: st.errorMessage };
           }),
         );
+
+        setStagesById((cur) => {
+          const next = { ...cur };
+          for (const [id, st] of byId.entries()) {
+            if (st.stage) next[id] = st.stage;
+          }
+          return next;
+        });
 
         if (anyCompleted) {
           void reload(selectedTags);
@@ -196,10 +205,15 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
                       <StatusBadge status={m.status} />
-                      {m.status === "PROCESSING" && m.progress > 0 && (
+                      {(m.status === "QUEUED" || m.status === "PROCESSING") && (
                         <span className="font-mono text-[11px] text-slate-500">{m.progress}%</span>
                       )}
                     </div>
+                    {(m.status === "QUEUED" || m.status === "PROCESSING") && stagesById[m.id] && (
+                      <span className="max-w-[220px] truncate text-[11px] text-slate-500" title={stagesById[m.id]}>
+                        {stagesById[m.id]}
+                      </span>
+                    )}
                     {m.status === "ERROR" && m.errorMessage && (
                       <span className="max-w-[200px] truncate text-[11px] text-red-600" title={m.errorMessage}>
                         {m.errorMessage}

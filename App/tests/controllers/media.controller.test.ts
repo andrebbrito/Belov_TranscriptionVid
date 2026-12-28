@@ -38,6 +38,8 @@ vi.mock("@/services/media/ffmpeg.service", () => ({
 vi.mock("@/services/transcription/pipeline.service", () => ({
   transcriptionPipeline: {
     enqueue: vi.fn(),
+    cancel: vi.fn(),
+    getTelemetry: vi.fn().mockReturnValue(null),
     isRunning: vi.fn().mockReturnValue(false),
     recoverInterrupted: vi.fn().mockResolvedValue(undefined),
   },
@@ -181,12 +183,29 @@ describe("mediaController", () => {
     expect(res.status).toBe(409);
   });
 
-  it("status retorna 200 com progresso atual ou 404 se inexistente", async () => {
-    model.findStatus.mockResolvedValue({ id: "m1", status: "PROCESSING", progress: 60, errorMessage: null });
+  it("status retorna 200 com progresso atual e telemetria ou 404 se inexistente", async () => {
+    model.findStatus.mockResolvedValue({ id: "m1", status: "PROCESSING", progress: 25, errorMessage: null });
+    pipeline.getTelemetry.mockReturnValue({
+      progress: 42,
+      stage: "Transcrevendo áudio (01:00 / 02:00)",
+      steps: [{ id: "transcribe", label: "Transcrever áudio", status: "active" }],
+      logs: ["[01:00] Olá"],
+    });
     const resOk = await mediaController.status("m1");
     expect(resOk.status).toBe(200);
-    expect(await resOk.json()).toEqual({ data: { id: "m1", status: "PROCESSING", progress: 60, errorMessage: null } });
+    expect(await resOk.json()).toEqual({
+      data: {
+        id: "m1",
+        status: "PROCESSING",
+        progress: 42,
+        errorMessage: null,
+        stage: "Transcrevendo áudio (01:00 / 02:00)",
+        steps: [{ id: "transcribe", label: "Transcrever áudio", status: "active" }],
+        logs: ["[01:00] Olá"],
+      },
+    });
 
+    pipeline.getTelemetry.mockReturnValue(null);
     model.findStatus.mockResolvedValue(null);
     const res404 = await mediaController.status("missing");
     expect(res404.status).toBe(404);
@@ -199,11 +218,12 @@ describe("mediaController", () => {
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("NOT_FOUND");
   });
 
-  it("remove apaga registro e arquivo físico", async () => {
+  it("remove cancela pipeline, apaga registro e arquivo físico", async () => {
     model.findById.mockResolvedValue(media);
     model.delete.mockResolvedValue({ storagePath: "media/m1.mp3" });
     const res = await mediaController.remove("m1");
     expect(res.status).toBe(204);
+    expect(pipeline.cancel).toHaveBeenCalledWith("m1");
     expect(removeStoredFile).toHaveBeenCalledWith("media/m1.mp3");
   });
 

@@ -37,11 +37,23 @@ export type MediaFileDTO = {
   updatedAt: string;
 };
 
+export type PipelineStepStatus = "pending" | "active" | "done" | "error";
+
+export type PipelineStepDTO = {
+  id: string;
+  label: string;
+  status: PipelineStepStatus;
+  detail?: string;
+};
+
 export type MediaStatusDTO = {
   id: string;
   status: MediaStatus;
   progress: number;
   errorMessage: string | null;
+  stage?: string | null;
+  steps?: PipelineStepDTO[];
+  logs?: string[];
 };
 
 export type TranscriptSegmentDTO = {

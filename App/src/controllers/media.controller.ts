@@ -129,7 +129,22 @@ export const mediaController = {
       void transcriptionPipeline.recoverInterrupted();
       const status = await mediaFileModel.findStatus(id);
       if (!status) throw new AppError("NOT_FOUND", "Arquivo não encontrado.");
-      return ok(status);
+      const telemetry = transcriptionPipeline.getTelemetry(id);
+      if (telemetry && (status.status === "QUEUED" || status.status === "PROCESSING")) {
+        return ok({
+          ...status,
+          progress: Math.max(status.progress, telemetry.progress),
+          stage: telemetry.stage,
+          steps: telemetry.steps,
+          logs: telemetry.logs,
+        });
+      }
+      return ok({
+        ...status,
+        stage: telemetry?.stage ?? null,
+        steps: telemetry?.steps,
+        logs: telemetry?.logs,
+      });
     }),
 
   get: (id: string) =>
@@ -149,6 +164,7 @@ export const mediaController = {
     handle(async () => {
       const media = await mediaFileModel.findById(id);
       if (!media) throw new AppError("NOT_FOUND", "Arquivo não encontrado.");
+      transcriptionPipeline.cancel(id);
       const { storagePath } = await mediaFileModel.delete(id);
       if (storagePath) {
         try {

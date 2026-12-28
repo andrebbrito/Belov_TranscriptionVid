@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body className="font-sans antialiased">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <AppChrome>{children}</AppChrome>
       </body>
     </html>
