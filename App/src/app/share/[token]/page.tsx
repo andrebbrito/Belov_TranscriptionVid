@@ -33,7 +33,7 @@ export default async function SharePage({ params }: Params) {
   return (
     <div className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
       <header className="mb-6 flex flex-wrap items-center gap-4 border-b border-border pb-4">
-        <BelovLogo altura={28} className="shrink-0 text-belov dark:text-white" />
+        <BelovLogo altura={28} priority />
         <div className="min-w-0">
           <h1 className="text-xl font-semibold text-main break-words">{dto.title}</h1>
           <p className="text-sm text-muted">

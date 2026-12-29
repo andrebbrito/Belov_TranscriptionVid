@@ -80,7 +80,7 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1380px;
       margin: 0 auto;
     }
 
@@ -111,14 +111,6 @@
       object-fit: contain;
       display: block;
       flex-shrink: 0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .cabecalho-logo {
-        background: rgba(255, 255, 255, 0.92);
-        padding: 4px 8px;
-        border-radius: 6px;
-      }
     }
 
     .cabecalho-info h1 {
@@ -398,6 +390,21 @@
       border-color: var(--claude-border);
     }
 
+    .duracao {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
     .usuario {
       background: var(--usuario-bg);
       color: var(--usuario-text);
@@ -440,12 +447,334 @@
       font-size: 0.92rem;
     }
 
+    /* Rodapé Mensal */
+    .monthly-footer {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .footer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .footer-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn[aria-selected="true"] {
+      background: var(--surface-alt);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .footer-metrics {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .footer-charts {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .chart-card-title {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pie-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .pie-svg-box {
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-slice {
+      cursor: pointer;
+      transform-origin: 62px 62px;
+      transition: transform 0.16s ease, opacity 0.16s ease, filter 0.16s ease;
+    }
+
+    .pie-slice.active {
+      transform: scale(1.045);
+      filter: brightness(1.08);
+    }
+
+    .pie-slice.dimmed {
+      opacity: 0.45;
+    }
+
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .legend-row:hover,
+    .legend-row.active {
+      background: var(--surface-alt);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .legend-dot.gemini {
+      background: #3b82f6;
+    }
+
+    .legend-dot.claude {
+      background: #f97316;
+    }
+
+    .legend-name-gemini {
+      color: var(--gemini-text);
+    }
+
+    .legend-name-claude {
+      color: var(--claude-text);
+    }
+
+    .legend-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .legend-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .pie-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 10px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.12s ease;
+    }
+
+    .pie-tooltip.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .bar-user {
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bar-stats {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width 0.35s ease;
+      min-width: 6px;
+    }
+
+    .chart-empty {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 4px 0;
+    }
+
+    @media (max-width: 900px) {
+      .footer-charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 640px) {
       body {
         padding: 14px 10px 36px;
       }
 
-      header.cabecalho {
+      header.cabecalho,
+      .monthly-footer {
         padding: 16px;
       }
 
@@ -468,7 +797,15 @@
   <div class="container">
     <header class="cabecalho">
       <div class="cabecalho-marca">
-        <img class="cabecalho-logo" src="../../../img/logobelov.png" alt="Logo Belov">
+        <picture class="cabecalho-logo-picture">
+          <source media="(prefers-color-scheme: dark)" srcset="../../../img/logobelov_modoescuro.svg">
+          <img
+            class="cabecalho-logo"
+            src="../../../img/logobelov_modoclaro.svg"
+            alt="Logo Belov"
+            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 140 36%22%3E%3Crect width=%22140%22 height=%2236%22 rx=%228%22 fill=%22%23ffffff%22 stroke=%22%23d8dee6%22/%3E%3Cg fill=%22%230b5cab%22%3E%3Crect x=%2210%22 y=%227%22 width=%229%22 height=%229%22 rx=%222%22/%3E%3Crect x=%2221%22 y=%227%22 width=%229%22 height=%229%22 rx=%222%22/%3E%3Crect x=%2210%22 y=%2218%22 width=%229%22 height=%229%22 rx=%222%22/%3E%3Crect x=%2221%22 y=%2218%22 width=%229%22 height=%229%22 rx=%222%22/%3E%3C/g%3E%3Ctext x=%2238%22 y=%2224%22 font-family=%22sans-serif%22 font-size=%2216%22 font-weight=%22800%22 letter-spacing=%221.2%22 fill=%22%230b5cab%22%3EBELOV%3C/text%3E%3C/svg%3E';"
+          >
+        </picture>
         <div class="cabecalho-info">
           <h1>Registros de Atividades - NOME_DA_PASTA_RAIZ</h1>
           <p class="cabecalho-subtitulo">
@@ -507,7 +844,56 @@
       </section>
       FIM DO EXEMPLO -->
     </main>
+
+    <footer class="monthly-footer" id="rodape-mensal" aria-label="Resumo mensal de atividades">
+      <div class="footer-header">
+        <h2 class="footer-title">Resumo Mensal — MÊS de AAAA</h2>
+        <div class="mode-toggle" role="tablist" aria-label="Base de cálculo do gráfico de uso de IA">
+          <button type="button" class="mode-btn" id="btn-modo-atividades" role="tab" aria-selected="true">Por Atividades</button>
+          <button type="button" class="mode-btn" id="btn-modo-tempo" role="tab" aria-selected="false">Por Tempo</button>
+        </div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-metrics">
+          <div class="metric-card">
+            <span class="metric-label">Quantidade de dias</span>
+            <span class="metric-value" id="total-dias">0</span>
+            <span class="metric-sub">Dias com registros</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total de atividades</span>
+            <span class="metric-value" id="total-atividades">0</span>
+            <span class="metric-sub" id="sub-ia-contagem">Gemini: 0 • Claude: 0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Tempo acumulado</span>
+            <span class="metric-value" id="total-tempo">0min</span>
+            <span class="metric-sub">Soma das durações calculadas</span>
+          </div>
+        </div>
+
+        <div class="footer-charts">
+          <div class="chart-card">
+            <h3 class="chart-card-title">Uso de IA — Gemini vs Claude (%)</h3>
+            <div class="pie-wrap">
+              <div class="pie-svg-box">
+                <svg id="pie-svg" width="124" height="124" viewBox="0 0 124 124" role="img" aria-label="Gráfico de pizza de uso de IA Gemini vs Claude"></svg>
+              </div>
+              <div class="pie-legend" id="pie-legend"></div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3 class="chart-card-title">Horas no projeto por usuário</h3>
+            <div class="bar-chart-list" id="barras-usuarios"></div>
+          </div>
+        </div>
+      </div>
+    </footer>
   </div>
+
+  <div class="pie-tooltip" id="pie-tooltip" aria-hidden="true"></div>
 
   <script>
     (function () {
@@ -561,8 +947,8 @@
         return h * 60 + min;
       }
 
-      function parseInicioDeTarefa(dataTarefa) {
-        var m = /^\s*\d{8}\s*-\s*(\d{2})-(\d{2})\b/.exec(dataTarefa || "");
+      function parseInicioDeTarefa(texto) {
+        var m = /\d{8}\s*-\s*(\d{2})[:\-](\d{2})\b/.exec(texto || "");
         if (!m) return null;
         var h = parseInt(m[1], 10);
         var min = parseInt(m[2], 10);
@@ -601,6 +987,14 @@
         return m + "min";
       }
 
+      function formatarPercentual(valor) {
+        return valor.toFixed(1).replace(".", ",") + "%";
+      }
+
+      function formatarHorasDecimais(minutos) {
+        return (minutos / 60).toFixed(2).replace(".", ",") + "h";
+      }
+
       function decorarSeloLlm(el) {
         var textoOriginal = (el.textContent || "").trim();
         if (!textoOriginal) return [];
@@ -637,16 +1031,89 @@
           .replace(/"/g, "&quot;");
       }
 
+      function calcularDuracaoAtividade(ativ, horaBruta) {
+        var duracaoAttr = ativ.getAttribute("data-duracao");
+        if (duracaoAttr !== null && /^\s*\d+\s*$/.test(duracaoAttr)) {
+          return {
+            minutos: parseInt(duracaoAttr, 10),
+            manual: true,
+            intervalo: null
+          };
+        }
+
+        var inicioMin = parseInicioDeTarefa(ativ.getAttribute("data-tarefa"));
+        if (inicioMin === null) {
+          var tituloEl = ativ.querySelector(":scope > summary .titulo");
+          inicioMin = parseInicioDeTarefa(tituloEl ? tituloEl.textContent : "");
+        }
+
+        var fimMin = parseHoraMinutos(horaBruta);
+        if (inicioMin !== null && fimMin !== null) {
+          var diff = fimMin - inicioMin;
+          if (diff < 0) diff += 1440;
+          if (diff >= 0 && diff <= MAX_INTERVALO_MIN) {
+            return {
+              minutos: diff,
+              manual: false,
+              intervalo: [inicioMin, inicioMin + diff]
+            };
+          }
+        }
+
+        return {
+          minutos: null,
+          manual: false,
+          intervalo: null
+        };
+      }
+
+      function inserirPilulaDuracao(ativ, minutos) {
+        if (minutos === null) return;
+        var summary = ativ.querySelector(":scope > summary");
+        if (!summary) return;
+        var selosEl = summary.querySelector(".selos");
+        if (!selosEl) return;
+
+        var existente = selosEl.querySelector(".duracao");
+        var texto = formatarDuracao(minutos);
+        if (existente) {
+          existente.textContent = texto;
+          existente.setAttribute("title", "Duração calculada: " + texto);
+          return;
+        }
+
+        var span = document.createElement("span");
+        span.className = "duracao";
+        span.textContent = texto;
+        span.setAttribute("title", "Duração calculada: " + texto);
+
+        var usuarioEl = selosEl.querySelector(".usuario");
+        if (usuarioEl) {
+          selosEl.insertBefore(span, usuarioEl);
+        } else {
+          selosEl.appendChild(span);
+        }
+      }
+
       function processarDias() {
         var container = document.getElementById("dias");
         var secoes = Array.prototype.slice.call(container.querySelectorAll(":scope > section.dia"));
+
+        var resumoMensal = {
+          totalDias: secoes.length,
+          totalAtividades: 0,
+          tempoAcumulado: 0,
+          iaAtividades: { gemini: 0, claude: 0 },
+          iaMinutos: { gemini: 0, claude: 0 },
+          usuarios: {}
+        };
 
         if (!secoes.length) {
           var aviso = document.createElement("p");
           aviso.className = "vazio";
           aviso.textContent = "Nenhuma atividade registrada neste mês.";
           container.appendChild(aviso);
-          return;
+          return resumoMensal;
         }
 
         secoes.forEach(function (secao, idx) {
@@ -689,6 +1156,8 @@
             var manuaisIA = { gemini: 0, claude: 0, outro: 0 };
 
             atividades.forEach(function (ativ) {
+              resumoMensal.totalAtividades += 1;
+
               var horaEl = ativ.querySelector(":scope > summary .hora");
               var horaBruta = horaEl ? (horaEl.textContent || "").trim() : "";
 
@@ -700,34 +1169,39 @@
               var llmEl = ativ.querySelector(":scope > summary .llm");
               var familias = llmEl ? decorarSeloLlm(llmEl) : [];
 
-              var duracaoAttr = ativ.getAttribute("data-duracao");
-              var duracaoManual = null;
-              if (duracaoAttr !== null && /^\s*\d+\s*$/.test(duracaoAttr)) {
-                duracaoManual = parseInt(duracaoAttr, 10);
-                minutosManuaisTotal += duracaoManual;
-              }
+              var dur = calcularDuracaoAtividade(ativ, horaBruta);
+              inserirPilulaDuracao(ativ, dur.minutos);
 
-              var intervaloValido = null;
-              if (duracaoManual === null) {
-                var inicioMin = parseInicioDeTarefa(ativ.getAttribute("data-tarefa"));
-                var fimMin = parseHoraMinutos(horaBruta);
-                if (inicioMin !== null && fimMin !== null) {
-                  var diff = fimMin - inicioMin;
-                  if (diff >= 0 && diff <= MAX_INTERVALO_MIN) {
-                    intervaloValido = [inicioMin, fimMin];
-                    intervalosTotal.push(intervaloValido);
-                  }
-                }
+              var minsAtiv = dur.minutos !== null ? dur.minutos : 0;
+              resumoMensal.tempoAcumulado += minsAtiv;
+
+              if (dur.manual && dur.minutos !== null) {
+                minutosManuaisTotal += dur.minutos;
+              } else if (dur.intervalo) {
+                intervalosTotal.push(dur.intervalo);
               }
 
               familias.forEach(function (fam) {
                 contagemIA[fam] = (contagemIA[fam] || 0) + 1;
-                if (duracaoManual !== null) {
-                  manuaisIA[fam] += duracaoManual;
-                } else if (intervaloValido) {
-                  intervalosIA[fam].push(intervaloValido);
+                if (dur.manual && dur.minutos !== null) {
+                  manuaisIA[fam] += dur.minutos;
+                } else if (dur.intervalo) {
+                  intervalosIA[fam].push(dur.intervalo);
+                }
+                if (fam === "gemini" || fam === "claude") {
+                  resumoMensal.iaAtividades[fam] += 1;
+                  resumoMensal.iaMinutos[fam] += minsAtiv;
                 }
               });
+
+              var usuarioEl = ativ.querySelector(":scope > summary .usuario");
+              var nomeUsuario = usuarioEl ? (usuarioEl.textContent || "").trim() : "";
+              if (!nomeUsuario) nomeUsuario = "Sem usuário";
+              if (!resumoMensal.usuarios[nomeUsuario]) {
+                resumoMensal.usuarios[nomeUsuario] = { nome: nomeUsuario, minutos: 0, atividades: 0 };
+              }
+              resumoMensal.usuarios[nomeUsuario].minutos += minsAtiv;
+              resumoMensal.usuarios[nomeUsuario].atividades += 1;
             });
 
             var totalMinutos = somarIntervalosFundidos(intervalosTotal) + minutosManuaisTotal;
@@ -768,6 +1242,271 @@
             metaEl.innerHTML = partesMeta.join("");
           }
         });
+
+        return resumoMensal;
+      }
+
+      function renderizarRodapeMensal(resumo) {
+        var elDias = document.getElementById("total-dias");
+        var elAtiv = document.getElementById("total-atividades");
+        var elSubIA = document.getElementById("sub-ia-contagem");
+        var elTempo = document.getElementById("total-tempo");
+        var svgEl = document.getElementById("pie-svg");
+        var legendEl = document.getElementById("pie-legend");
+        var tooltipEl = document.getElementById("pie-tooltip");
+        var barrasEl = document.getElementById("barras-usuarios");
+        var btnAtiv = document.getElementById("btn-modo-atividades");
+        var btnTempo = document.getElementById("btn-modo-tempo");
+
+        if (elDias) elDias.textContent = String(resumo.totalDias);
+        if (elAtiv) elAtiv.textContent = String(resumo.totalAtividades);
+        if (elSubIA) {
+          elSubIA.textContent = "Gemini: " + resumo.iaAtividades.gemini + " • Claude: " + resumo.iaAtividades.claude;
+        }
+        if (elTempo) elTempo.textContent = formatarDuracao(resumo.tempoAcumulado);
+
+        var modoAtual = "atividades";
+
+        function ocultarTooltip() {
+          if (!tooltipEl) return;
+          tooltipEl.classList.remove("visible");
+          tooltipEl.setAttribute("aria-hidden", "true");
+        }
+
+        function moverTooltip(e, texto) {
+          if (!tooltipEl) return;
+          tooltipEl.textContent = texto;
+          tooltipEl.style.left = e.clientX + "px";
+          tooltipEl.style.top = e.clientY + "px";
+          tooltipEl.classList.add("visible");
+          tooltipEl.setAttribute("aria-hidden", "false");
+        }
+
+        function destacarFatia(chaveAtiva) {
+          if (!svgEl || !legendEl) return;
+          var slices = Array.prototype.slice.call(svgEl.querySelectorAll(".pie-slice"));
+          var rows = Array.prototype.slice.call(legendEl.querySelectorAll(".legend-row"));
+          slices.forEach(function (s) {
+            var k = s.getAttribute("data-ia");
+            s.classList.toggle("active", chaveAtiva !== null && k === chaveAtiva);
+            s.classList.toggle("dimmed", chaveAtiva !== null && k !== chaveAtiva);
+          });
+          rows.forEach(function (r) {
+            var k = r.getAttribute("data-ia");
+            r.classList.toggle("active", chaveAtiva !== null && k === chaveAtiva);
+          });
+        }
+
+        function criarArcoPizza(cx, cy, r, angInicioDeg, angFimDeg) {
+          var rad1 = (angInicioDeg - 90) * Math.PI / 180;
+          var rad2 = (angFimDeg - 90) * Math.PI / 180;
+          var x1 = cx + r * Math.cos(rad1);
+          var y1 = cy + r * Math.sin(rad1);
+          var x2 = cx + r * Math.cos(rad2);
+          var y2 = cy + r * Math.sin(rad2);
+          var largeArc = (angFimDeg - angInicioDeg) > 180 ? 1 : 0;
+          return [
+            "M", cx, cy,
+            "L", x1.toFixed(3), y1.toFixed(3),
+            "A", r, r, 0, largeArc, 1, x2.toFixed(3), y2.toFixed(3),
+            "Z"
+          ].join(" ");
+        }
+
+        function criarCirculoCompleto(cx, cy, r) {
+          return [
+            "M", cx, (cy - r).toFixed(3),
+            "A", r, r, 0, 1, 1, cx, (cy + r).toFixed(3),
+            "A", r, r, 0, 1, 1, cx, (cy - r).toFixed(3),
+            "Z"
+          ].join(" ");
+        }
+
+        function renderizarPizza() {
+          if (!svgEl || !legendEl) return;
+          ocultarTooltip();
+
+          var porTempo = modoAtual === "tempo";
+          var valGemini = porTempo ? resumo.iaMinutos.gemini : resumo.iaAtividades.gemini;
+          var valClaude = porTempo ? resumo.iaMinutos.claude : resumo.iaAtividades.claude;
+          var total = valGemini + valClaude;
+
+          var itens = [
+            {
+              chave: "gemini",
+              nome: "Gemini",
+              cor: "#3b82f6",
+              classeNome: "legend-name-gemini",
+              valor: valGemini,
+              pct: total > 0 ? (valGemini / total) * 100 : 0,
+              detalhe: porTempo ? formatarDuracao(valGemini) : valGemini + " ativ."
+            },
+            {
+              chave: "claude",
+              nome: "Claude",
+              cor: "#f97316",
+              classeNome: "legend-name-claude",
+              valor: valClaude,
+              pct: total > 0 ? (valClaude / total) * 100 : 0,
+              detalhe: porTempo ? formatarDuracao(valClaude) : valClaude + " ativ."
+            }
+          ];
+
+          var cx = 62;
+          var cy = 62;
+          var r = 56;
+          var svgPartes = [];
+
+          if (total <= 0) {
+            svgPartes.push(
+              '<circle cx="62" cy="62" r="56" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="2"/>' +
+              '<text x="62" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)" font-size="11" font-weight="600">0%</text>'
+            );
+          } else {
+            var angAtual = 0;
+            var labels = [];
+
+            itens.forEach(function (it) {
+              if (it.valor <= 0) return;
+              var angSpan = (it.valor / total) * 360;
+              var dPath;
+              var labelX = cx;
+              var labelY = cy;
+
+              if (angSpan >= 359.99) {
+                dPath = criarCirculoCompleto(cx, cy, r);
+              } else {
+                dPath = criarArcoPizza(cx, cy, r, angAtual, angAtual + angSpan);
+                var angMeioRad = ((angAtual + angSpan / 2) - 90) * Math.PI / 180;
+                labelX = cx + r * 0.56 * Math.cos(angMeioRad);
+                labelY = cy + r * 0.56 * Math.sin(angMeioRad);
+              }
+
+              svgPartes.push(
+                '<path class="pie-slice" data-ia="' + it.chave + '" d="' + dPath + '" fill="' + it.cor + '" stroke="var(--bg)" stroke-width="2"></path>'
+              );
+
+              if (it.pct >= 12) {
+                labels.push(
+                  '<text x="' + labelX.toFixed(2) + '" y="' + labelY.toFixed(2) + '" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="11" font-weight="700" style="pointer-events:none">' +
+                  formatarPercentual(it.pct) +
+                  '</text>'
+                );
+              }
+
+              angAtual += angSpan;
+            });
+
+            svgPartes = svgPartes.concat(labels);
+          }
+
+          svgEl.innerHTML = svgPartes.join("");
+
+          var mapaTextoTooltip = {};
+          var legendaHtml = itens.map(function (it) {
+            var pctTxt = formatarPercentual(it.pct);
+            mapaTextoTooltip[it.chave] = it.nome + ": " + pctTxt + " (" + it.detalhe + ")";
+            return (
+              '<div class="legend-row" data-ia="' + it.chave + '">' +
+                '<span class="legend-left">' +
+                  '<span class="legend-dot ' + it.chave + '"></span>' +
+                  '<span class="' + it.classeNome + '">' + it.nome + '</span>' +
+                '</span>' +
+                '<span class="legend-val">' +
+                  pctTxt +
+                  '<span class="legend-sub">(' + escapeHtml(it.detalhe) + ')</span>' +
+                '</span>' +
+              '</div>'
+            );
+          }).join("");
+
+          legendEl.innerHTML = legendaHtml;
+
+          Array.prototype.slice.call(svgEl.querySelectorAll(".pie-slice")).forEach(function (slice) {
+            var chave = slice.getAttribute("data-ia");
+            slice.addEventListener("mouseenter", function (e) {
+              destacarFatia(chave);
+              moverTooltip(e, mapaTextoTooltip[chave]);
+            });
+            slice.addEventListener("mousemove", function (e) {
+              moverTooltip(e, mapaTextoTooltip[chave]);
+            });
+            slice.addEventListener("mouseleave", function () {
+              destacarFatia(null);
+              ocultarTooltip();
+            });
+          });
+
+          Array.prototype.slice.call(legendEl.querySelectorAll(".legend-row")).forEach(function (row) {
+            var chave = row.getAttribute("data-ia");
+            row.addEventListener("mouseenter", function (e) {
+              destacarFatia(chave);
+              moverTooltip(e, mapaTextoTooltip[chave]);
+            });
+            row.addEventListener("mousemove", function (e) {
+              moverTooltip(e, mapaTextoTooltip[chave]);
+            });
+            row.addEventListener("mouseleave", function () {
+              destacarFatia(null);
+              ocultarTooltip();
+            });
+          });
+        }
+
+        function renderizarBarrasUsuarios() {
+          if (!barrasEl) return;
+          var lista = Object.keys(resumo.usuarios).map(function (k) {
+            return resumo.usuarios[k];
+          });
+
+          if (!lista.length) {
+            barrasEl.innerHTML = '<p class="chart-empty">Nenhuma atividade registrada para contabilizar horas por usuário.</p>';
+            return;
+          }
+
+          lista.sort(function (a, b) {
+            return (b.minutos - a.minutos) || (b.atividades - a.atividades) || a.nome.localeCompare(b.nome);
+          });
+
+          var maxMin = lista[0].minutos;
+          barrasEl.innerHTML = lista.map(function (u) {
+            var pctLargura = maxMin > 0 ? Math.max(4, (u.minutos / maxMin) * 100) : 4;
+            var statsTxt =
+              formatarHorasDecimais(u.minutos) +
+              " (" + formatarDuracao(u.minutos) + " • " + u.atividades + " ativ.)";
+            return (
+              '<div class="bar-row">' +
+                '<div class="bar-row-top">' +
+                  '<span class="bar-user" title="' + escapeHtml(u.nome) + '">' + escapeHtml(u.nome) + '</span>' +
+                  '<span class="bar-stats">' + escapeHtml(statsTxt) + '</span>' +
+                '</div>' +
+                '<div class="bar-track">' +
+                  '<div class="bar-fill" style="width: ' + pctLargura.toFixed(2) + '%"></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        if (btnAtiv && btnTempo) {
+          btnAtiv.addEventListener("click", function () {
+            if (modoAtual === "atividades") return;
+            modoAtual = "atividades";
+            btnAtiv.setAttribute("aria-selected", "true");
+            btnTempo.setAttribute("aria-selected", "false");
+            renderizarPizza();
+          });
+          btnTempo.addEventListener("click", function () {
+            if (modoAtual === "tempo") return;
+            modoAtual = "tempo";
+            btnAtiv.setAttribute("aria-selected", "false");
+            btnTempo.setAttribute("aria-selected", "true");
+            renderizarPizza();
+          });
+        }
+
+        renderizarPizza();
+        renderizarBarrasUsuarios();
       }
 
       function configurarBotaoGlobal() {
@@ -800,7 +1539,8 @@
         sincronizarBotao();
       }
 
-      processarDias();
+      var resumo = processarDias();
+      renderizarRodapeMensal(resumo);
       configurarBotaoGlobal();
     })();
   </script>

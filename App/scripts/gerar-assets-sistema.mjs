@@ -3,13 +3,20 @@
  * gerar-assets-sistema.mjs — Gerador oficial de assets visuais de sistemas Belov
  * (Skill Belov_Skill_UX_UI). Funciona igual no Gemini/Antigravity e no Claude Code.
  *
- * O que faz (a partir de um arquivo de configuração do sistema):
- *   1. Monta os SVGs vetoriais oficiais (esfera 1:1 do sistema e logos BELOV);
+ * O que faz (a partir de assets-src/sistema.json):
+ *   1. Monta o SVG vetorial oficial da esfera 1:1 do sistema (icone_<slug>.svg);
  *   2. Rasteriza a esfera para PNG (via @resvg/resvg-js — sem node-gyp);
- *   3. Empacota o favicon.ico multi-tamanho (16/32/48) com um empacotador ICO próprio.
- *   (Na Tela de Login, o componente BelovSystemBrand compõe ícone + título + linha + BelovLogo
- *   em HTML/CSS responsivo — sem transformar a marca em PNG composto. Use --com-lockup-png
- *   somente para sistemas legados que exijam sis_<slug>.png estático.)
+ *   3. Empacota o favicon.ico multi-tamanho (16/32/48) com empacotador ICO próprio;
+ *   4. Confere se os 4 SVGs oficiais da Logo Belov foram replicados do Harness para public/img/.
+ *
+ * IMPORTANTE SOBRE A LOGO DA BELOV:
+ *   Este script NÃO gera nem desenha logos da Belov por código.
+ *   Toda referência à Logo da Belov deve usar os 4 SVGs oficiais replicados de img/ (Harness)
+ *   para App/public/img/:
+ *     - logobelov_modoclaro.svg       (completa, modo claro)
+ *     - logobelov_modoescuro.svg      (completa, modo escuro)
+ *     - logobelovreduz_modoclaro.svg  (reduzida, modo claro)
+ *     - logobelovreduz_modoescuro.svg (reduzida, modo escuro)
  *
  * Uso (executar dentro da pasta raiz da aplicação Next.js, ex.: App/):
  *   npm i -D @resvg/resvg-js
@@ -19,28 +26,14 @@
  *   node scripts/gerar-assets-sistema.mjs --com-lockup-png        # opcional: exporta sis_<slug>.svg/.png (legado)
  *   node scripts/gerar-assets-sistema.mjs --font C:/Fontes/PlayfairDisplay-Italic.ttf
  *
- * Formato de assets-src/sistema.json:
- *   {
- *     "slug": "frotas",                   // a-z, 0-9 e "-"; usado nos nomes dos arquivos
- *     "nome": "frotas",                   // nome curto da aplicação
- *     "corClara": "#26C6DA",              // cor do brilho (quadrante superior esquerdo)
- *     "corEscura": "#006064",             // cor profunda (quadrante inferior direito)
- *     "corGlifo": "#FFFFFF",              // #FFFFFF (padrão) ou #0F62AC se a esfera for pérola/prata
- *     "glifo": "glifo_frotas.svg"         // fragmento SVG (sem <svg>) no sistema 512x512, relativo ao json
- *   }
- *
- * Regra do glifo: desenhado em viewBox 0 0 512 512, centrado em (256,256), ocupando 50% a 58%
- * do diâmetro (≈ 256 a 297 px), usando "currentColor" (o script aplica corGlifo).
- *
- * Saídas padrão (relativas à pasta atual):
+ * Saídas padrão (relativas à pasta atual, ex.: App/):
  *   public/img/icone_<slug>.svg | .png (512x512)
- *   public/img/logo_belov.svg (branco, sidebar escura) e public/img/logo_belov_azul.svg (#0F62AC)
  *   public/favicon.ico (16/32/48) | public/favicon.png (64x64)
  *   src/app/icon.png (192x192) | src/app/apple-icon.png (180x180, fundo branco exigido pelo iOS)
- *   (com --com-lockup-png: também gera public/img/sis_<slug>.svg/.png e sis_<slug>_dark.svg/.png)
+ *   (com --com-lockup-png: também gera public/img/sis_<slug>.svg/.png e sis_<slug>_dark.svg/.png
+ *    incorporando public/img/logobelov_modoclaro.svg e logobelov_modoescuro.svg)
  *
- * IMPORTANTE: as cores de MARCA abaixo espelham references/identidade-visual-belov.md
- * (fonte única editável no Harness). Ao mudar a identidade, atualize este bloco.
+ * Tokens de MARCA espelham references/identidade-visual-belov.md (fonte única no Harness).
  */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -52,17 +45,22 @@ import process from "node:process";
 // Tokens de marca (sincronizar com identidade-visual-belov.md)
 // ---------------------------------------------------------------------------
 const MARCA = {
-  azulInstitucional: "#0F62AC",
   branco: "#FFFFFF",
-  azulDestaqueDark: "#4AA3E8",
   nomeSistemaLight: "#2D333A",
   nomeSistemaDark: "#E2E8F0",
   fonteNomeSistema: "Georgia, 'Playfair Display', 'Times New Roman', serif",
   brilho: { cx: "32%", cy: "28%" },
 };
 
+const LOGOS_OFICIAIS_BELOV = [
+  "logobelov_modoclaro.svg",
+  "logobelov_modoescuro.svg",
+  "logobelovreduz_modoclaro.svg",
+  "logobelovreduz_modoescuro.svg",
+];
+
 // ---------------------------------------------------------------------------
-// Argumentos
+// Argumentos e validação
 // ---------------------------------------------------------------------------
 function lerArgs(argv) {
   const args = { config: "assets-src/sistema.json", somenteRaster: false, comLockupPng: false, fontes: [] };
@@ -90,46 +88,6 @@ function escaparXml(texto) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-// ---------------------------------------------------------------------------
-// Logo BELOV (símbolo 2x2 + palavra) desenhado 100% em vetores (sem fontes)
-// Sistema de coordenadas: viewBox 0 0 569 100
-// ---------------------------------------------------------------------------
-export const LOGO_LARGURA = 569;
-export const LOGO_ALTURA = 100;
-
-function logoBelovGrupo(cor) {
-  const quadrados = [
-    [0, 0],
-    [54, 0],
-    [0, 54],
-    [54, 54],
-  ]
-    .map(([x, y]) => `<rect x="${x + 6}" y="${y + 6}" width="34" height="34" rx="5" ry="5"/>`)
-    .join("");
-  return (
-    `<g fill="none" stroke="${cor}" stroke-width="12">${quadrados}</g>` +
-    `<g transform="translate(126 0)" fill="none" stroke="${cor}" stroke-width="20" stroke-linejoin="miter" stroke-linecap="butt">` +
-    // B
-    `<path d="M10 50 H45 A20 20 0 0 0 45 10 H10 V90 H50 A20 20 0 0 0 50 50 H10"/>` +
-    // E
-    `<path d="M159 10 H104 V90 H159 M104 50 H150"/>` +
-    // L
-    `<path d="M183 0 V90 H235"/>` +
-    // O
-    `<circle cx="299" cy="50" r="40"/>` +
-    `</g>` +
-    // V (polígono sólido)
-    `<polygon transform="translate(489 0)" fill="${cor}" points="0,0 22,0 40,70 58,0 80,0 51,100 29,100"/>`
-  );
-}
-
-function svgLogoBelov(cor) {
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO_LARGURA} ${LOGO_ALTURA}" width="${LOGO_LARGURA}" height="${LOGO_ALTURA}" role="img" aria-label="Belov Engenharia">` +
-    `<title>Belov Engenharia</title>${logoBelovGrupo(cor)}</svg>\n`
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -169,21 +127,22 @@ function svgEsfera(cfg, glifo) {
 }
 
 // ---------------------------------------------------------------------------
-// Lockup 3:1 (1400 x 467): esfera à esquerda (~36%) + nome itálico / linha / BELOV
+// Lockup 3:1 legado (--com-lockup-png): usa os SVGs oficiais logobelov_modoclaro/escuro.svg
 // ---------------------------------------------------------------------------
-function svgLockup(cfg, glifo, modo) {
+function svgLockup(cfg, glifo, modo, logoSvgBruto) {
   const escuro = modo === "dark";
   const corTexto = escuro ? MARCA.nomeSistemaDark : MARCA.nomeSistemaLight;
-  const corLogo = escuro ? MARCA.azulDestaqueDark : MARCA.azulInstitucional;
   const id = `lockup-${cfg.slug}-${modo}`;
   const diametro = 430;
   const escalaEsfera = diametro / 512;
-  const xEsfera = (504 - diametro) / 2; // bloco esquerdo = 36% de 1400 = 504
+  const xEsfera = (504 - diametro) / 2;
   const yEsfera = (467 - diametro) / 2;
   const xDireita = 556;
   const xFim = 1372;
-  const escalaLogo = 0.78;
-  const larguraLogo = LOGO_LARGURA * escalaLogo;
+  const alturaLogo = 90;
+  const larguraLogo = Math.round((alturaLogo * 776) / 183);
+  const logoBase64 = Buffer.from(logoSvgBruto, "utf8").toString("base64");
+
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 467" width="1400" height="467" role="img" aria-label="${escaparXml(cfg.nome)} — Belov Engenharia">` +
     `<title>${escaparXml(cfg.nome)} — Belov Engenharia</title>` +
@@ -191,7 +150,7 @@ function svgLockup(cfg, glifo, modo) {
     `<g transform="translate(${xEsfera} ${yEsfera}) scale(${escalaEsfera})">${grupoEsfera(id, glifo, cfg.corGlifo)}</g>` +
     `<text x="${xDireita}" y="205" font-family="${MARCA.fonteNomeSistema}" font-style="italic" font-size="132" fill="${corTexto}">${escaparXml(cfg.nome.toLowerCase())}</text>` +
     `<rect x="${xDireita}" y="248" width="${xFim - xDireita}" height="4" fill="${corTexto}"/>` +
-    `<g transform="translate(${xFim - larguraLogo} 300) scale(${escalaLogo})">${logoBelovGrupo(corLogo)}</g>` +
+    `<image x="${xFim - larguraLogo}" y="294" width="${larguraLogo}" height="${alturaLogo}" href="data:image/svg+xml;base64,${logoBase64}"/>` +
     `</svg>\n`
   );
 }
@@ -201,8 +160,8 @@ function svgLockup(cfg, glifo, modo) {
 // ---------------------------------------------------------------------------
 function empacotarIco(imagens) {
   const cabecalho = Buffer.alloc(6);
-  cabecalho.writeUInt16LE(0, 0); // reservado
-  cabecalho.writeUInt16LE(1, 2); // tipo 1 = ícone
+  cabecalho.writeUInt16LE(0, 0);
+  cabecalho.writeUInt16LE(1, 2);
   cabecalho.writeUInt16LE(imagens.length, 4);
   const entradas = [];
   let deslocamento = 6 + imagens.length * 16;
@@ -210,10 +169,10 @@ function empacotarIco(imagens) {
     const e = Buffer.alloc(16);
     e.writeUInt8(tamanho >= 256 ? 0 : tamanho, 0);
     e.writeUInt8(tamanho >= 256 ? 0 : tamanho, 1);
-    e.writeUInt8(0, 2); // paleta
-    e.writeUInt8(0, 3); // reservado
-    e.writeUInt16LE(1, 4); // planos
-    e.writeUInt16LE(32, 6); // bits por pixel
+    e.writeUInt8(0, 2);
+    e.writeUInt8(0, 3);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
     e.writeUInt32LE(png.length, 8);
     e.writeUInt32LE(deslocamento, 12);
     deslocamento += png.length;
@@ -261,12 +220,18 @@ async function main() {
   await mkdir(dirImg, { recursive: true });
   await mkdir(dirApp, { recursive: true });
 
+  const logosAusentes = LOGOS_OFICIAIS_BELOV.filter((f) => !existsSync(path.join(dirImg, f)));
+  if (logosAusentes.length > 0) {
+    console.warn(
+      `⚠ Logos oficiais Belov ausentes em public/img/: ${logosAusentes.join(", ")}.\n` +
+        `  Replique os 4 SVGs oficiais da pasta img/ da raiz do Harness para App/public/img/.`,
+    );
+  }
+
   const arq = {
     esfera: path.join(dirImg, `icone_${cfg.slug}.svg`),
     lockup: path.join(dirImg, `sis_${cfg.slug}.svg`),
     lockupDark: path.join(dirImg, `sis_${cfg.slug}_dark.svg`),
-    logo: path.join(dirImg, "logo_belov.svg"),
-    logoAzul: path.join(dirImg, "logo_belov_azul.svg"),
   };
 
   if (!args.somenteRaster) {
@@ -278,12 +243,19 @@ async function main() {
       .trim();
     await writeFile(arq.esfera, svgEsfera(cfg, glifo));
     if (args.comLockupPng) {
-      await writeFile(arq.lockup, svgLockup(cfg, glifo, "light"));
-      await writeFile(arq.lockupDark, svgLockup(cfg, glifo, "dark"));
+      const arqClaro = path.join(dirImg, "logobelov_modoclaro.svg");
+      const arqEscuro = path.join(dirImg, "logobelov_modoescuro.svg");
+      if (!existsSync(arqClaro) || !existsSync(arqEscuro)) {
+        throw new Error(
+          "Para usar --com-lockup-png, replique primeiro logobelov_modoclaro.svg e logobelov_modoescuro.svg da raiz img/ para public/img/.",
+        );
+      }
+      const logoClaro = await readFile(arqClaro, "utf8");
+      const logoEscuro = await readFile(arqEscuro, "utf8");
+      await writeFile(arq.lockup, svgLockup(cfg, glifo, "light", logoClaro));
+      await writeFile(arq.lockupDark, svgLockup(cfg, glifo, "dark", logoEscuro));
     }
-    await writeFile(arq.logo, svgLogoBelov(MARCA.branco));
-    await writeFile(arq.logoAzul, svgLogoBelov(MARCA.azulInstitucional));
-    console.log("✔ SVGs gerados em public/img/");
+    console.log("✔ SVG da esfera gerado em public/img/");
   }
 
   const fontes = {

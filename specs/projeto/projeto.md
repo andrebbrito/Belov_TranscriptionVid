@@ -46,7 +46,7 @@ Todo o produto gerado pela IA reside de forma 100% autocontida dentro de `App/` 
 Belov_TranscriptionVid/
 ├── AGENTS.md / CLAUDE.md / GEMINI.md   # Diretrizes para agentes (AGENTS.md é a fonte única)
 ├── .agent/skills/ · .claude/skills/    # Skills do projeto
-├── img/logobelov.png                   # Logo usado nos registros HTML
+├── img/                                # 4 logos SVG Belov (logobelov[reduz]_modoclaro/_modoescuro.svg) + icone_transcriptionvid.png (favicon dos registros)
 ├── specs/                              # Especificação viva, fila de tarefas e auditoria (sem código)
 └── App/                                # Aplicação Next.js 100% autocontida
     ├── .gitignore                      # Regras locais da aplicação
@@ -59,7 +59,7 @@ Belov_TranscriptionVid/
     │   ├── media/                      # Uploads, gravações e mídia baixada para transcrição
     │   ├── downloads/                  # Saídas do Downloader (expiram em 7 dias)
     │   └── tmp/                        # Áudio convertido / arquivos intermediários
-    ├── public/                         # Assets estáticos públicos (logobelov.png usado na Sidebar)
+    ├── public/                         # Assets estáticos públicos (img/: 4 logos SVG Belov claro/escuro + ícone do sistema)
     ├── scripts/cleanup-downloads.ts    # Rotina `npm run cleanup:downloads`
     ├── tests/                          # Testes Vitest (espelham src/)
     └── src/

@@ -105,11 +105,15 @@ export function AppShell({ sistema, navegacao, usuario, onSair, children }: AppS
           <div className={cn(recolhida && "md:flex md:justify-center")} title={recolhida ? `Belov — ${sistema}` : undefined}>
             {recolhida ? (
               <>
-                <BelovLogo altura={30} className="text-belov dark:text-white md:hidden" />
-                <BelovMark tamanho={30} className="hidden text-belov dark:text-white md:block" titulo={`Belov — ${sistema}`} />
+                <span className="inline-flex md:hidden">
+                  <BelovLogo altura={30} />
+                </span>
+                <span className="hidden md:inline-flex">
+                  <BelovMark tamanho={30} titulo={`Belov — ${sistema}`} />
+                </span>
               </>
             ) : (
-              <BelovLogo altura={30} className="text-belov dark:text-white" />
+              <BelovLogo altura={30} />
             )}
             <p className={cn("mt-2 text-xs font-medium tracking-wide text-muted", recolhida && "md:hidden")}>{sistema}</p>
           </div>

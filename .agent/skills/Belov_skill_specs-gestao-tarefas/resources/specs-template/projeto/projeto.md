@@ -16,15 +16,17 @@
 ├── .agent/skills/      # Skills do projeto (fonte única)
 ├── .claude/skills/     # Ponteiros de descoberta de skills para Claude Code
 ├── img/
-│   ├── logobelov.png        # Logo principal (títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés)
-│   └── logobelov_reduz.png  # Logo reduzida (sempre que usar o logo da Belov de forma mais reduzida)
+│   ├── logobelov_modoclaro.svg       # Logo principal SVG para tema claro (#0F62AC — relatórios, páginas principais, cabeçalhos e rodapés)
+│   ├── logobelov_modoescuro.svg      # Logo principal SVG para tema escuro (#FFFFFF — cabeçalhos, relatórios e interfaces escuras)
+│   ├── logobelovreduz_modoclaro.svg  # Logo reduzida SVG para tema claro (#0F62AC — usos compactos/reduzidos e favicon padrão)
+│   └── logobelovreduz_modoescuro.svg # Logo reduzida SVG para tema escuro (#FFFFFF — usos compactos/reduzidos e favicon escuro)
 ├── specs/
 │   ├── projeto/        # Especificação viva do sistema
 │   └── tarefas/        # Fila de tarefas e registros mensais em HTML (YYYY-MM)
 └── App/                # Todo produto/entregável gerado pela IA (100% independente do Harness)
 ```
 
-> **Regra de isolamento:** tudo o que for gerado pela IA (aplicações, rotinas, planilhas, documentos, configurações e assets do produto) deve ficar dentro de `App/`, de forma autocontida e independente do Harness — replicando dentro de `App/` mesmo arquivos em comum com o Harness (ex.: `logobelov.png`, `logobelov_reduz.png`, `.gitignore`, `README.md`). Ao replicar as logos Belov para a pasta `img/` dentro de `App/`, manter a mesma regra de uso: `logobelov.png` para títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés, e `logobelov_reduz.png` para uso mais reduzido.
+> **Regra de isolamento:** tudo o que for gerado pela IA (aplicações, rotinas, planilhas, documentos, configurações e assets do produto) deve ficar dentro de `App/`, de forma autocontida e independente do Harness — replicando dentro de `App/` mesmo arquivos em comum com o Harness (ex.: `logobelov_modoclaro.svg`, `logobelov_modoescuro.svg`, `logobelovreduz_modoclaro.svg`, `logobelovreduz_modoescuro.svg`, `.gitignore`, `README.md`). Ao replicar as logos Belov para a pasta `img/` dentro de `App/`, manter a mesma regra de uso: `logobelov_modoclaro.svg` / `logobelov_modoescuro.svg` para títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés (conforme tema claro ou escuro), e `logobelovreduz_modoclaro.svg` / `logobelovreduz_modoescuro.svg` para uso mais reduzido.
 
 ## 3. Índice de Documentos em `specs/projeto/`
 - [`projeto.md`](projeto.md) — Identidade, visão geral, arquitetura e estrutura de pastas.

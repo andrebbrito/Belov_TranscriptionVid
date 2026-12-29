@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/formatar";
+import { BelovLogo } from "./BelovLogo";
 
 interface BelovSystemBrandProps {
   /** Slug do sistema: carrega o ícone esférico em /img/icone_<slug>.svg (gerado pelo script oficial). */
@@ -9,8 +10,10 @@ interface BelovSystemBrandProps {
   nome: string;
   /** Caminho customizado do ícone da aplicação (sobrescreve /img/icone_<slug>.svg). */
   iconeSrc?: string;
-  /** Caminho da logo oficial da Belov replicada dentro de App/ (padrão: /img/logobelov.png -> App/public/img/logobelov.png). */
-  logoBelovSrc?: string;
+  /** Caminho da logo completa Belov para modo claro em App/ (padrão: /img/logobelov_modoclaro.svg). */
+  logoBelovClaroSrc?: string;
+  /** Caminho da logo completa Belov para modo escuro em App/ (padrão: /img/logobelov_modoescuro.svg). */
+  logoBelovEscuroSrc?: string;
   /** Elemento React opcional para o ícone (ex.: <EsferaBelov ... />), substituindo a imagem. */
   icone?: ReactNode;
   /** Preserva maiúsculas/minúsculas do título (padrão false: exibe em minúsculas como no padrão Belov). */
@@ -20,15 +23,16 @@ interface BelovSystemBrandProps {
 
 /**
  * Composição responsiva oficial da marca na Tela de Login (sem imagem PNG composta):
- * ícone da aplicação à esquerda (~31%) + título em texto real, linha divisória e arquivo oficial logobelov.png
- * (replicado em App/public/img/logobelov.png) à direita.
+ * ícone da aplicação à esquerda (~31%) + título em texto real, linha divisória e a logo completa
+ * oficial da Belov (BelovLogo -> /img/logobelov_modoclaro.svg e /img/logobelov_modoescuro.svg) à direita.
  * Escala proporcionalmente de celulares (320px) a monitores (1920px/2560px+) via container queries (cqw).
  */
 export function BelovSystemBrand({
   slug,
   nome,
   iconeSrc,
-  logoBelovSrc = "/img/logobelov.png",
+  logoBelovClaroSrc = "/img/logobelov_modoclaro.svg",
+  logoBelovEscuroSrc = "/img/logobelov_modoescuro.svg",
   icone,
   manterCaixa = false,
   className,
@@ -78,14 +82,12 @@ export function BelovSystemBrand({
             aria-hidden
             className="my-[clamp(6px,1.8cqw,14px)] block h-[clamp(1.5px,0.28cqw,2.5px)] w-full bg-login-brand-text"
           />
-          <Image
-            src={logoBelovSrc}
-            alt="Belov Engenharia"
-            width={776}
-            height={183}
+          <BelovLogo
+            responsivo
             priority
-            unoptimized
-            className="self-end h-[clamp(16px,5.6cqw,43px)] w-auto object-contain dark:[filter:brightness(0)_saturate(100%)_invert(61%)_sepia(67%)_saturate(585%)_hue-rotate(179deg)_brightness(96%)_contrast(91%)]"
+            claroSrc={logoBelovClaroSrc}
+            escuroSrc={logoBelovEscuroSrc}
+            className="self-end h-[clamp(16px,5.6cqw,43px)]"
           />
         </div>
       </div>
