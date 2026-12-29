@@ -12,7 +12,9 @@ Permite que múltiplos agentes (Gemini / Google Antigravity / Gemini CLI e Claud
 ## Recursos e Referências desta Skill
 
 - Template HTML de registro autocontido: `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html`
-- Logo do cabeçalho dos registros: `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` (instalada em `img/logobelov.png` na raiz do projeto)
+- Logos oficiais da Belov:
+  - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` (instalada em `img/logobelov.png` na raiz do projeto — logo principal para títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés)
+  - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov_reduz.png` (instalada em `img/logobelov_reduz.png` na raiz do projeto — logo reduzida para usos mais compactos/reduzidos)
 - Templates limpos de `specs/projeto/`: `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/specs-template/projeto/`
 - Modelo oficial de arquivo de tarefa: `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-tarefa.md`
 - Modelo de `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e subagentes: `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-agents.md`
@@ -33,7 +35,8 @@ Tudo o que está na **pasta raiz** do projeto compõe o **Harness criado pela Be
 ├── .agent/                                     # Skills (fonte única) e subagentes Gemini
 ├── .claude/                                    # Ponteiros de skills e subagentes Claude Code
 ├── img/
-│   └── logobelov.png                           # Logo usada no cabeçalho dos registros HTML do Harness
+│   ├── logobelov.png                           # Logo principal (títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés)
+│   └── logobelov_reduz.png                     # Logo reduzida (usos mais compactos/reduzidos da marca Belov)
 ├── specs/
 │   ├── projeto/                                # O QUE É o produto (especificação viva)
 │   │   ├── projeto.md                          # Identidade, visão geral, estrutura de pastas e índice
@@ -58,7 +61,10 @@ Tudo o que está na **pasta raiz** do projeto compõe o **Harness criado pela Be
 2. **Isolamento total e independente do produto em `App/`**:
    - **Tudo o que for gerado pela IA** como produto ou entregável (código-fonte, testes, rotinas, scripts do produto, planilhas, documentos, relatórios do produto, arquivos de configuração e assets) **DEVE** ser criado dentro da pasta `App/` na raiz do projeto.
    - O conteúdo de `App/` deve ser **100% autocontido e independente do Harness**, de modo que a pasta `App/` possa ser copiada, compactada, publicada ou implantada isoladamente sem depender de nenhum arquivo da raiz do Harness.
-   - **Replicação obrigatória de recursos em comum**: mesmo que algum arquivo ou recurso já exista no Harness na raiz (por exemplo, `img/logobelov.png`, `.gitignore`, `README.md`, templates ou configurações), caso o produto precise dele, esse arquivo **DEVE ser replicado dentro de `App/`**. É **proibido** que arquivos dentro de `App/` referenciem caminhos relativos para fora de `App/` (como `../img/logobelov.png` ou `../specs/`).
+   - **Replicação obrigatória de recursos em comum (incluindo as duas logos Belov):** mesmo que algum arquivo ou recurso já exista no Harness na raiz (por exemplo, `img/logobelov.png`, `img/logobelov_reduz.png`, `.gitignore`, `README.md`, templates ou configurações), caso o produto precise dele, esse arquivo **DEVE ser replicado dentro de `App/`**. É **proibido** que arquivos dentro de `App/` referenciem caminhos relativos para fora de `App/` (como `../img/logobelov.png`, `../img/logobelov_reduz.png` ou `../specs/`).
+   - **Regra de uso das logos Belov no Harness (`img/`) e na aplicação (`App/img/`):** ao levar/replicar as logos da Belov para a pasta `img/` da aplicação (dentro de `App/`), replicar **ambos os arquivos** mantendo exatamente a mesma distinção de uso:
+     - `logobelov.png`: para títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés;
+     - `logobelov_reduz.png`: sempre que quiser usar o logo da Belov de forma mais reduzida.
 3. **Separação estrita**: código-fonte, testes, rotinas, planilhas, documentos do produto, dados ou arquivos temporários **NUNCA** ficam em `specs/` nem soltos na raiz do Harness (ficam em `App/`). Planejamento, tarefas ou logs do Harness **NUNCA** ficam dentro de `App/`.
 4. **Specs vs. Skills**: `specs/projeto/` descreve **O QUE É** este sistema/produto específico; manuais operacionais e processos reutilizáveis ficam em skills, não em `specs/projeto/`.
 5. **Log único**: o **único** log de atividades do projeto é `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (**um arquivo por mês**, agrupado por dia). É **proibido** criar logs paralelos (como `ProjectLog/`, `logs/*.md` ou arquivos de sessão) ou criar um arquivo HTML separado por dia.
@@ -79,9 +85,15 @@ Sempre que esta skill for **instalada** em um projeto novo ou **atualizada** em 
 2. Garantir a pasta **`App/`** na raiz do projeto e realizar **análise obrigatória de separação Harness × Aplicação** (tanto na instalação quanto na atualização, seja no Claude ou no Gemini):
    - Se `App/` não existir, criá-la (com `App/.gitkeep` apenas se continuar vazia);
    - Se `App/` já existir com arquivos do produto, **nunca sobrescrever ou apagar** seu conteúdo;
-   - **Inventário e separação obrigatória da raiz:** analisar todos os arquivos e pastas existentes na raiz do projeto, separando o que pertence ao **Harness Belov Engenharia** (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`, `.claude/`, `specs/`, `img/logobelov.png`, `.gitignore` da raiz e metadados Git) do que pertence à **aplicação/produto em si** (código-fonte, testes, rotinas, scripts, planilhas, documentos, configurações/dependências e assets soltos na raiz);
-   - Apresentar ao usuário o mapeamento completo (`Manter na raiz [Harness]` × `Mover para App/` × `Replicar em App/` para itens em comum) para aprovação explícita antes de mover arquivos existentes; após aprovação, mover os arquivos da aplicação para `App/`, replicar itens em comum dentro de `App/`, revisar caminhos relativos internos e remover `App/.gitkeep` se `App/` receber arquivos reais.
-3. Atualizar `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` em `specs/tarefas/registros/_modelo.html` e `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` em `img/logobelov.png` na raiz do projeto.
+   - **Inventário e separação obrigatória da raiz:** analisar todos os arquivos e pastas existentes na raiz do projeto, separando o que pertence ao **Harness Belov Engenharia** (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`, `.claude/`, `specs/`, `img/logobelov.png`, `img/logobelov_reduz.png`, `.gitignore` da raiz e metadados Git) do que pertence à **aplicação/produto em si** (código-fonte, testes, rotinas, scripts, planilhas, documentos, configurações/dependências e assets soltos na raiz);
+   - Apresentar ao usuário o mapeamento completo (`Manter na raiz [Harness]` × `Mover para App/` × `Replicar em App/` para itens em comum) para aprovação explícita antes de mover arquivos existentes; após aprovação, mover os arquivos da aplicação para `App/`, replicar itens em comum dentro de `App/` (incluindo `logobelov.png` e `logobelov_reduz.png` para a pasta `img/` de `App/` quando a aplicação usar logos Belov, preservando a mesma regra de uso entre logo principal e reduzida), revisar caminhos relativos internos e remover `App/.gitkeep` se `App/` receber arquivos reais.
+3. Atualizar `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` em `specs/tarefas/registros/_modelo.html` e as duas logos oficiais em `img/` na raiz do projeto:
+   - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` → `img/logobelov.png` (logo principal: títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés);
+   - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov_reduz.png` → `img/logobelov_reduz.png` (logo reduzida: sempre que quiser usar o logo da Belov de forma mais reduzida, incluindo como favicon padrão dos registros HTML em `specs/tarefas/registros/`).
+   - Sempre que esses arquivos forem levados/replicados para a pasta `img/` da aplicação dentro de `App/`, aplicar a mesma regra de uso entre `logobelov.png` e `logobelov_reduz.png`.
+   - **Favicon (ícone do título da página) nos arquivos HTML de `specs/tarefas/registros/`:**
+     - Por padrão, `specs/tarefas/registros/_modelo.html` e `<NomeDaPastaRaiz>_YYYY-MM.html` usam `<link rel="icon" type="image/png" href="../../../img/logobelov_reduz.png">` no `<head>` (mantendo `../../../img/logobelov.png` no cabeçalho `<header>`).
+     - **Substituição obrigatória quando houver ícone da aplicação em `App/`:** tanto na instalação/atualização (caso `App/` já exista) quanto durante o desenvolvimento contínuo (assim que a aplicação em `App/` ganhar um ícone próprio — ex.: `favicon.ico`, `favicon.png`, `icon.png`, `icon.svg`), copiar esse ícone também para a pasta `img/` na raiz do Harness (preservando a independência entre Harness e `App/`) e substituir o `<link rel="icon" ...>` em `specs/tarefas/registros/_modelo.html` e nos registros `<NomeDaPastaRaiz>_YYYY-MM.html` para apontar para `../../../img/<icone-da-aplicacao>`.
    - **Migração/consolidação obrigatória em atualizações:** inspecionar **todos** os `.html` existentes em `specs/tarefas/registros/` (exceto `_modelo.html`). Caso existam arquivos diários antigos (`*_YYYY-MM-DD.html` ou `YYYY-MM-DD.html`), arquivos mensais legados sem prefixo (`YYYY-MM.html`) ou arquivos `<NomeDaPastaRaiz>_YYYY-MM.html` com cabeçalho/logo antigos (sem `../../../img/logobelov.png`), migrar/consolidar todos os blocos `<section class="dia" id="dia-DD">` para `<NomeDaPastaRaiz>_YYYY-MM.html` baseado no `_modelo.html` atualizado (dia mais recente primeiro, atividade mais recente primeiro, sem duplicar dias e preservando 100% dos `data-tarefa`), removendo os arquivos antigos somente após confirmar que todos os `data-tarefa` foram preservados.
    - **Isolamento da pasta temporária:** ao clonar o repositório da skill em `.tmp-belov-skill`, remover imediatamente `.tmp-belov-skill/specs` antes de qualquer cópia, garantindo que `specs/tarefas/pendentes/` (ou registros internos da skill) nunca sejam levados como sujeira para o projeto destino.
 4. Verificar `.gitignore` na raiz do projeto e adicionar (ou orientar a inclusão de):
@@ -211,7 +223,8 @@ Executar **SEMPRE uma tarefa por vez**, do Passo 1 ao Passo 6. Só avançar para
      - Bash: `basename "$PWD"`
 
 2. **Criar ou alinhar `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (um arquivo por mês, agrupado por dia)**:
-   - Garantir que `img/logobelov.png` exista na raiz do projeto (caso não exista, copiar de `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png`).
+   - Garantir que `img/logobelov.png` e `img/logobelov_reduz.png` existam na raiz do projeto (caso não existam, copiar de `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/`).
+   - **Favicon do título da página:** usar `../../../img/logobelov_reduz.png` como `<link rel="icon">` padrão em `_modelo.html` e em `<NomeDaPastaRaiz>_YYYY-MM.html`; caso a aplicação em `App/` possua um ícone próprio, copiar esse ícone também para `img/` na raiz do Harness e substituir o `<link rel="icon" ...>` em `_modelo.html` e nos registros `<NomeDaPastaRaiz>_YYYY-MM.html` para `../../../img/<icone-da-aplicacao>`.
    - **Regra mensal obrigatória:** nunca criar um arquivo por dia (`YYYY-MM-DD`). Todas as atividades do mesmo mês ficam agrupadas no único arquivo `<NomeDaPastaRaiz>_YYYY-MM.html`.
    - Se o arquivo do mês (`<NomeDaPastaRaiz>_YYYY-MM.html`) **não existir**:
      - Copiar `specs/tarefas/registros/_modelo.html` (ou `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html` se `_modelo.html` ainda não estiver em `specs/tarefas/registros/`) para `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html`.
@@ -314,7 +327,7 @@ Sempre que o usuário solicitar auditar, revisar ou validar a saúde de `specs/`
 2. **Vínculo `concluidas/` <-> `registros/`**:
    - Todo arquivo `.md` em `specs/tarefas/concluidas/` possui entrada correspondente com `data-tarefa="<nome-sem-md>"` exato em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (ou `specs/tarefas/registros/*.html`).
    - Confirmar que os registros seguem o padrão **mensal** `<NomeDaPastaRaiz>_YYYY-MM.html` (sem fragmentação em arquivos diários `*_YYYY-MM-DD.html`).
-   - Conferir se `.gitignore` contém `specs/tarefas/concluidas/*` e `!specs/tarefas/concluidas/.gitkeep` e se `img/logobelov.png` existe na raiz do projeto.
+   - Conferir se `.gitignore` contém `specs/tarefas/concluidas/*` e `!specs/tarefas/concluidas/.gitkeep`, se `img/logobelov.png` e `img/logobelov_reduz.png` existem na raiz do projeto e se o `<link rel="icon">` dos registros HTML usa `../../../img/logobelov_reduz.png` (ou o ícone da aplicação copiado de `App/` para `img/` quando existir).
 3. **Segurança e privacidade (LGPD)**:
    - Varredura em todo `specs/` por segredos, tokens, API Keys, strings de conexão, IPs/hosts internos ou dados sensíveis reais. Se encontrado, remover imediatamente e avisar o usuário.
 4. **Ausência de logs paralelos**:

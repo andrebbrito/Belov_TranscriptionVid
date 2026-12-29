@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Registros de Atividades - Belov_TranscriptionVid — 2026-12</title>
+  <link rel="icon" type="image/png" href="../../../img/icone_transcriptionvid.png">
   <style>
     :root {
       color-scheme: light dark;
@@ -483,6 +484,76 @@
 
     <main id="dias">
       <!-- DIAS: inserir novo dia logo abaixo desta linha (mais recente primeiro) -->
+      <section class="dia" id="dia-29">
+        <details class="dia-cartao">
+          <summary>
+            <span class="dia-titulo">29 - terça-feira</span>
+            <span class="dia-meta"></span>
+          </summary>
+          <div class="dia-conteudo">
+            <!-- ATIVIDADES 29: inserir nova atividade logo abaixo desta linha -->
+            <details class="atividade" data-tarefa="20261229 - 08-03 - atualizar-skill-belov-specs-gestao-tarefas">
+              <summary><span class="hora">08:04</span><span class="titulo">20261229 - 08-03 — Atualizar skill Belov_skill_specs-gestao-tarefas, logos Belov e favicon dos registros HTML</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Atualização da skill <code>Belov_skill_specs-gestao-tarefas</code> para o commit <code>7f464cc</code> em <code>.agent/skills/</code> e <code>.claude/skills/</code> (sem levar <code>specs/</code> do repositório da skill).</li>
+                <li>Arquivos criados/alterados: <code>img/logobelov.png</code>, <code>img/logobelov_reduz.png</code>, <code>img/icone_transcriptionvid.png</code>, <code>App/public/img/logobelov.png</code>, <code>App/public/img/logobelov_reduz.png</code>, <code>specs/tarefas/registros/_modelo.html</code>, <code>specs/tarefas/registros/Belov_TranscriptionVid_2026-12.html</code> (favicon apontando para <code>../../../img/icone_transcriptionvid.png</code>) e <code>AGENTS.md</code>.</li>
+                <li>Resultado: <code>.tmp-belov-skill</code> removida integralmente (<code>Test-Path</code> = False); raiz já isolada de <code>App/</code>; 100% dos <code>data-tarefa</code> preservados.</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+      </section>
+      <section class="dia" id="dia-28">
+        <details class="dia-cartao">
+          <summary>
+            <span class="dia-titulo">28 - segunda-feira</span>
+            <span class="dia-meta"></span>
+          </summary>
+          <div class="dia-conteudo">
+            <!-- ATIVIDADES 28: inserir nova atividade logo abaixo desta linha -->
+            <details class="atividade" data-tarefa="20261228 - 23-25 - adequar-app-shell-e-telas-internas-belov-ux-ui">
+              <summary><span class="hora">23:39</span><span class="titulo">20261228 - 23-25 — Adequar App Shell e telas internas ao padrão Belov_Skill_UX_UI</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Migração de <code>AppChrome</code> para <code>AppShell</code> (sidebar retrátil 260px/72px com botão no rodapé, tema + perfil no canto superior direito e atalho <code>Ctrl+K</code>) e aplicação de <code>&lt;PageHeader&gt;</code> obrigatório e tokens Dark/Light em todas as telas internas e componentes de mídia/workspace.</li>
+                <li>Arquivos alterados: <code>App/src/components/layout/AppChrome.tsx</code>, <code>SearchModal.tsx</code>, <code>App/src/app/files/page.tsx</code>, <code>files/[id]/page.tsx</code>, <code>collections/page.tsx</code>, <code>collections/[id]/page.tsx</code>, <code>recorder/page.tsx</code>, <code>share/[token]/page.tsx</code>, <code>DashboardView.tsx</code>, <code>CollectionsGrid.tsx</code>, <code>CollectionFormModal.tsx</code>, <code>MediaIngest.tsx</code>, <code>FilesBrowser.tsx</code>, <code>Recorder.tsx</code>, <code>TranscriptionSettingsModal.tsx</code>, <code>ExportModal.tsx</code>, <code>ShareModal.tsx</code>, <code>TranscriptionProgressCard.tsx</code>, <code>TranscriptView.tsx</code>, <code>Workspace.tsx</code> e <code>ui/*</code>.</li>
+                <li>Resultado: <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm test</code> (13/13 suites, 105/105 testes) e <code>npm run build</code> 100% verdes.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261228 - 23-24 - implementar-tela-login-padrao-belov-rota-raiz">
+              <summary><span class="hora">23:37</span><span class="titulo">20261228 - 23-24 — Implementar Tela de Login padrão Belov na rota raiz (/)</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Configuração da rota raiz <code>/</code> com a Tela de Login padrão Belov (<code>BelovSystemBrand</code> responsivo + <code>LoginCard</code> + <code>ThemeToggle</code>) e movimentação do Dashboard para <code>/dashboard</code>, preservando escopo estritamente UI/UX sem criar lógica de autenticação/sessão.</li>
+                <li>Arquivos criados/alterados: <code>App/src/components/login/TelaLogin.tsx</code>, <code>App/src/app/page.tsx</code>, <code>App/src/app/dashboard/page.tsx</code> e <code>App/src/components/layout/AppChrome.tsx</code>.</li>
+                <li>Resultado: <code>npm run typecheck</code>, <code>npm run lint</code> e <code>npm run build</code> concluídos sem erros.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261228 - 23-23 - gerar-icone-favicon-e-replicar-logobelov">
+              <summary><span class="hora">23:36</span><span class="titulo">20261228 - 23-23 — Replicar logobelov.png e gerar ícone esférico e favicons do TranscriptionVid</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Replicação de <code>img/logobelov.png</code> para <code>App/public/img/logobelov.png</code> e geração determinística dos assets oficiais do sistema <code>transcriptionvid</code> (esfera Turquesa/petróleo <code>#26C6DA -&gt; #006064</code>, glifo microfone + ondas sonoras branco) via <code>gerar-assets-sistema.mjs</code>.</li>
+                <li>Arquivos criados/alterados: <code>App/public/img/logobelov.png</code>, <code>App/scripts/gerar-assets-sistema.mjs</code>, <code>App/assets-src/sistema.json</code>, <code>App/assets-src/glifo_transcriptionvid.svg</code>, <code>App/public/img/icone_transcriptionvid.svg/.png</code>, <code>App/public/img/logo_belov.svg</code>, <code>App/public/img/logo_belov_azul.svg</code>, <code>App/public/favicon.ico</code>, <code>App/public/favicon.png</code>, <code>App/src/app/icon.png</code>, <code>App/src/app/apple-icon.png</code>, <code>App/package.json</code> e <code>.agent/skills/Belov_Skill_UX_UI/references/identidade-visual-belov.md</code>.</li>
+                <li>Resultado: <code>npm run gerar-assets</code> executado com sucesso e ícone conferido visualmente.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261228 - 23-22 - aplicar-base-tokens-e-componentes-belov-ux-ui">
+              <summary><span class="hora">23:34</span><span class="titulo">20261228 - 23-22 — Aplicar base de tokens, layout raiz e componentes da Belov_Skill_UX_UI em App/</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Configuração de <code>devIndicators: false</code> em <code>App/next.config.ts</code>, fonte <code>Inter</code> + <code>scriptTemaInicial</code> + <code>suppressHydrationWarning</code> em <code>App/src/app/layout.tsx</code> e tokens oficiais Dark/Light + Login em <code>App/src/app/globals.css</code>.</li>
+                <li>Arquivos criados/alterados: <code>App/next.config.ts</code>, <code>App/src/app/layout.tsx</code>, <code>App/src/app/globals.css</code>, <code>App/src/components/belov/*.tsx</code> (23 componentes), <code>App/src/lib/tema.ts</code>, <code>App/src/lib/formatar.ts</code>, <code>App/package.json</code> (instalação de <code>recharts</code>).</li>
+                <li>Resultado: <code>npm run typecheck</code>, <code>npm run lint</code> e <code>npm run build</code> concluídos sem erros em <code>App/</code>.</li>
+              </ul>
+            </details>
+            <details class="atividade" data-tarefa="20261228 - 23-21 - instalar-skill-belov-ux-ui">
+              <summary><span class="hora">23:31</span><span class="titulo">20261228 - 23-21 — Instalar skill Belov_Skill_UX_UI e atualizar agentes do Harness</span><span class="selos"><span class="llm">Gemini 3 Pro</span><span class="usuario">André Brito</span></span></summary>
+              <ul>
+                <li>Instalação inicial da skill <code>Belov_Skill_UX_UI</code> (commit <code>8ca3fe5</code>) em <code>.agent/skills/Belov_Skill_UX_UI/</code> (36 arquivos) e <code>.claude/skills/Belov_Skill_UX_UI/</code> (1 arquivo), adotando a versão oficial de <code>identidade-visual-belov.md</code>.</li>
+                <li>Arquivos alterados: <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code> (seção UX/UI Belov acrescentada sem perda de instruções) e <code>.gitignore</code> (<code>.tmp-belov-ux-ui/</code>).</li>
+                <li>Resultado: <code>.tmp-belov-ux-ui</code> removida integralmente (<code>Test-Path</code> = False); nenhuma lógica de autenticação/RM alterada.</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+      </section>
       <section class="dia" id="dia-27">
         <details class="dia-cartao">
           <summary>

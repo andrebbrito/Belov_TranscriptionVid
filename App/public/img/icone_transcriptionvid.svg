@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ícone do sistema transcriptionvid"><title>transcriptionvid</title><defs><radialGradient id="esfera-transcriptionvid-corpo" cx="32%" cy="28%" r="78%" fx="32%" fy="28%"><stop offset="0%" stop-color="#26C6DA"/><stop offset="45%" stop-color="#26C6DA" stop-opacity="1"/><stop offset="100%" stop-color="#006064"/></radialGradient><radialGradient id="esfera-transcriptionvid-brilho" cx="32%" cy="28%" r="34%" fx="32%" fy="28%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><circle cx="256" cy="256" r="256" fill="url(#esfera-transcriptionvid-corpo)"/><circle cx="256" cy="256" r="256" fill="url(#esfera-transcriptionvid-brilho)"/><g color="#FFFFFF" fill="none" stroke="#FFFFFF"><g fill="currentColor">
+  <rect x="218" y="132" width="76" height="136" rx="38"/>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="round">
+  <path d="M180 232 V248 A76 76 0 0 0 332 248 V232" stroke-width="28"/>
+  <path d="M256 324 V372 M212 372 H300" stroke-width="28"/>
+  <path d="M142 184 A82 82 0 0 0 142 292" stroke-width="24"/>
+  <path d="M370 184 A82 82 0 0 1 370 292" stroke-width="24"/>
+</g></g></svg>

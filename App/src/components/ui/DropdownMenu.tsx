@@ -41,7 +41,7 @@ export function DropdownMenu({ items, label = "Mais ações" }: { items: MenuIte
               key={item.label}
               type="button"
               role="menuitem"
-              className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${item.danger ? "text-red-600" : "text-slate-700"}`}
+              className={`block w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-surface-hover ${item.danger ? "text-danger-text" : "text-main"}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

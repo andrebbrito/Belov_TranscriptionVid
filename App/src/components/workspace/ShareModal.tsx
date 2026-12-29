@@ -69,13 +69,13 @@ export function ShareModal({ open, onClose, mediaId, isShared, canShare, onChang
 
   return (
     <Modal open={open} onClose={onClose} title="Compartilhar transcrição">
-      <p className="text-sm text-slate-600">
-        Qualquer pessoa com o link poderá <strong>ver e ouvir</strong> a transcrição em modo somente leitura, sem acesso às
+      <p className="text-sm text-muted">
+        Qualquer pessoa com o link poderá <strong className="text-main">ver e ouvir</strong> a transcrição em modo somente leitura, sem acesso às
         ações de edição, exportação ou ao restante da biblioteca.
       </p>
 
       {!canShare && (
-        <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="tom-atencao mt-4 rounded-input border px-3 py-2 text-sm">
           O compartilhamento fica disponível quando a transcrição estiver concluída.
         </p>
       )}
@@ -89,11 +89,11 @@ export function ShareModal({ open, onClose, mediaId, isShared, canShare, onChang
         </div>
       )}
 
-      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="tom-perigo mt-4 rounded-input border px-3 py-2 text-sm">{error}</p>}
 
       <div className="mt-5 flex justify-end gap-2">
         {canShare && shareUrl && (
-          <button type="button" className="btn-secondary text-red-600" onClick={() => void revoke()} disabled={busy}>
+          <button type="button" className="btn-secondary text-danger-text" onClick={() => void revoke()} disabled={busy}>
             <Link2Off size={16} /> Revogar link
           </button>
         )}

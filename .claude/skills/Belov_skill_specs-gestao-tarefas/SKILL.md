@@ -16,7 +16,8 @@ Antes de executar qualquer ação relacionada a esta skill, **leia integralmente
 Utilize também os recursos e referências oficiais localizados na mesma pasta da fonte única:
 
 - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/_modelo.html`
-- `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png`
+- `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov.png` (logo principal: títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés)
+- `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/logobelov_reduz.png` (logo reduzida: usos compactos/reduzidos)
 - `.agent/skills/Belov_skill_specs-gestao-tarefas/resources/specs-template/projeto/`
 - `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-tarefa.md`
 - `.agent/skills/Belov_skill_specs-gestao-tarefas/references/modelo-agents.md`
@@ -27,4 +28,4 @@ Siga rigorosamente todas as diretrizes descritas na fonte única, incluindo:
 - Isolamento total e independente de todo produto gerado pela IA na pasta `App/` (replicando dentro de `App/` mesmo arquivos em comum com o Harness);
 - Protocolo `Planejar -> Aprovar -> Executar` (aguardar aprovação explícita `"Posso executar?"`);
 - Regras de segurança e privacidade (zero segredos/LGPD em `specs/`);
-- Ciclo de execução de 6 passos (uma tarefa por vez), registro mensal em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (agrupado por dia) com logo `img/logobelov.png` e exclusão obrigatória de `specs/tarefas/concluidas/*.md` a cada commit validado.
+- Ciclo de execução de 6 passos (uma tarefa por vez), registro mensal em `specs/tarefas/registros/<NomeDaPastaRaiz>_YYYY-MM.html` (agrupado por dia) com logo `img/logobelov.png` no cabeçalho, favicon padrão `img/logobelov_reduz.png` (substituído pelo ícone próprio da aplicação copiado de `App/` para `img/` quando existir) e exclusão obrigatória de `specs/tarefas/concluidas/*.md` a cada commit validado.

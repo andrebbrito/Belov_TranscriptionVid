@@ -1,7 +1,8 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileAudio } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/belov/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagPill } from "@/components/ui/TagPill";
 import { TranscriptionProgressCard } from "@/components/workspace/TranscriptionProgressCard";
@@ -35,31 +36,28 @@ export default async function FileDetailPage({ params, searchParams }: Params) {
   const completed = media.status === "COMPLETED";
   const segments = completed ? await transcriptSegmentModel.listByMedia(id) : [];
 
+  const subtitulo = `${media.durationLabel} · ${media.collection?.name ?? "Sem coleção"} · Idioma: ${languageLabel(media.detectedLanguage ?? media.language)} · ${formatDateTime(media.createdAt)}`;
+
   return (
-    <div className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
-      <Link href="/files" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
+    <div>
+      <Link href="/files" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-main">
         <ArrowLeft size={14} /> Todos os arquivos
       </Link>
 
-      <header className="mb-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 text-2xl font-semibold break-words">{media.title}</h1>
-          <StatusBadge status={media.status} />
+      <PageHeader
+        icone={<FileAudio />}
+        titulo={media.title}
+        subtitulo={subtitulo}
+        acoes={<StatusBadge status={media.status} />}
+      />
+
+      {media.tags.length > 0 && (
+        <div className="-mt-3 mb-5 flex flex-wrap gap-2">
+          {media.tags.map((tag) => (
+            <TagPill key={tag.id} tag={tag} />
+          ))}
         </div>
-        <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-slate-500">
-          <span className="font-mono">{media.durationLabel}</span>
-          <span>{media.collection?.name ?? "Sem coleção"}</span>
-          <span>Idioma: {languageLabel(media.detectedLanguage ?? media.language)}</span>
-          <span>{formatDateTime(media.createdAt)}</span>
-        </p>
-        {media.tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {media.tags.map((tag) => (
-              <TagPill key={tag.id} tag={tag} />
-            ))}
-          </div>
-        )}
-      </header>
+      )}
 
       {completed ? (
         <Workspace

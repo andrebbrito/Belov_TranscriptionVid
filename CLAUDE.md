@@ -5,4 +5,4 @@
 @AGENTS.md
 
 ## Notas Específicas para Claude Code
-- Skills do projeto são descobertas via `.claude/skills/` (que apontam para a fonte única em `.agent/skills/`).
+- Skills do projeto são descobertas via `.claude/skills/` (que apontam para a fonte única em `.agent/skills/`), incluindo `Belov_skill_specs-gestao-tarefas` e `Belov_Skill_UX_UI`.

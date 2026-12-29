@@ -115,7 +115,7 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
               setError(null);
               onTabChange(id);
             }}
-            className={`btn px-3 py-1.5 ${tab === id ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50"}`}
+            className={`btn px-3 py-1.5 ${tab === id ? "tom-info border" : "text-muted hover:bg-surface-hover hover:text-main"}`}
           >
             <Icon size={15} />
             {label}
@@ -136,13 +136,13 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
             handleFile(e.dataTransfer.files[0]);
           }}
           onClick={() => inputRef.current?.click()}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-            dragging ? "border-brand-500 bg-brand-50" : "border-brand-200 bg-brand-50/40 hover:border-brand-500"
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-10 text-center transition-colors ${
+            dragging ? "border-primary bg-primary/10" : "border-border bg-bg/60 hover:border-primary"
           }`}
         >
-          <Upload className="mb-2 text-brand-600" size={28} />
-          <p className="text-sm font-medium">Arraste e solte seu arquivo de vídeo (.mp4) aqui</p>
-          <p className="mt-1 text-xs text-slate-500">ou clique para selecionar · apenas .mp4</p>
+          <Upload className="mb-2 text-primary" size={28} />
+          <p className="text-sm font-medium text-main">Arraste e solte seu arquivo de vídeo (.mp4) aqui</p>
+          <p className="mt-1 text-xs text-muted">ou clique para selecionar · apenas .mp4</p>
           <input
             ref={inputRef}
             type="file"
@@ -157,18 +157,18 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
       )}
 
       {tab === "mic" && (
-        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-6 py-8 text-center">
-          <Mic className={recording ? "animate-pulse text-red-600" : "text-brand-600"} size={28} />
+        <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-border bg-bg/60 px-6 py-8 text-center">
+          <Mic className={recording ? "animate-pulse text-danger" : "text-primary"} size={28} />
           {recording ? (
             <>
-              <p className="font-mono text-lg font-semibold text-red-600">{formatDuration(elapsedSec)}</p>
-              <button type="button" className="btn bg-red-600 text-white hover:bg-red-700" onClick={stopQuickRecording}>
+              <p className="font-mono text-lg font-semibold text-danger-text">{formatDuration(elapsedSec)}</p>
+              <button type="button" className="btn bg-danger text-white hover:opacity-90" onClick={stopQuickRecording}>
                 <Square size={15} /> Parar e configurar transcrição
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm font-medium">Grave direto do navegador e transcreva em seguida</p>
+              <p className="text-sm font-medium text-main">Grave direto do navegador e transcreva em seguida</p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button type="button" className="btn-primary" onClick={() => void startQuickRecording()}>
                   <Mic size={15} /> Gravar agora
@@ -180,7 +180,7 @@ export function MediaIngest({ tab, onTabChange, onSourceReady }: Props) {
         </div>
       )}
 
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-danger-text">{error}</p>}
     </div>
   );
 }

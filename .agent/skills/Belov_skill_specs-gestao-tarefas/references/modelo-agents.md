@@ -13,7 +13,8 @@ Este guia define como padronizar as instruções de agentes na raiz de qualquer 
 ├── GEMINI.md           # Ponteiro específico do Gemini / Antigravity -> linkado ao AGENTS.md (obrigatório na raiz)
 ├── .gitignore          # Regras do Harness (incluindo specs/tarefas/concluidas/*)
 ├── img/
-│   └── logobelov.png   # Logo Belov para os registros HTML do Harness
+│   ├── logobelov.png        # Logo principal (títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés)
+│   └── logobelov_reduz.png  # Logo reduzida (usos mais compactos/reduzidos da marca Belov)
 ├── .agent/
 │   ├── skills/         # Skills do projeto (fonte única)
 │   └── agents/         # Subagentes (se o projeto utilizar)
@@ -50,7 +51,9 @@ Este guia define como padronizar as instruções de agentes na raiz de qualquer 
 - **Harness na raiz:** tudo o que está na pasta raiz deste projeto (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`, `.claude/`, `specs/`, `img/`, `.gitignore`) é um **Harness criado pela Belov Engenharia** para padronizar o desenvolvimento de **aplicações, rotinas, planilhas, documentos ou qualquer tarefa** usando **Gemini** ou **Claude**.
 - **Três arquivos de agentes obrigatórios na raiz:** manter sempre presentes e alinhados `AGENTS.md`, `CLAUDE.md` e `GEMINI.md` na raiz do projeto.
 - **Tudo gerado pela IA vai dentro de `App/`:** todo produto ou entregável gerado pela IA (aplicações, código-fonte, testes, rotinas, scripts do produto, planilhas, documentos, configurações e assets) **DEVE** ser criado exclusivamente dentro da pasta `App/` na raiz do projeto.
-- **Independência total do produto e replicação de itens em comum:** todo o conteúdo de `App/` deve ser **100% autocontido e independente do Harness**, podendo ser copiado, compactado ou implantado isoladamente sem depender de nenhum arquivo externo em `../`. **Mesmo que algum arquivo ou recurso seja em comum com o Harness** (por exemplo, `logobelov.png`, `.gitignore`, `README.md`, templates ou configurações), ele **DEVE ser replicado dentro de `App/`** — nunca referenciado por caminho relativo para fora de `App/`.
+- **Independência total do produto e replicação de itens em comum:** todo o conteúdo de `App/` deve ser **100% autocontido e independente do Harness**, podendo ser copiado, compactado ou implantado isoladamente sem depender de nenhum arquivo externo em `../`. **Mesmo que algum arquivo ou recurso seja em comum com o Harness** (por exemplo, `logobelov.png`, `logobelov_reduz.png`, `.gitignore`, `README.md`, templates ou configurações), ele **DEVE ser replicado dentro de `App/`** — nunca referenciado por caminho relativo para fora de `App/`.
+- **Uso das logos Belov no Harness (`img/`) e na pasta `img/` de `App/`:** ao levar/replicar as logos da Belov para a pasta `img/` da aplicação (dentro de `App/`), replicar ambos os arquivos mantendo a mesma distinção de uso do Harness: `logobelov.png` para títulos de logs, relatórios, páginas principais, cabeçalhos e rodapés; e `logobelov_reduz.png` sempre que quiser usar o logo da Belov de forma mais reduzida.
+- **Favicon dos registros HTML (`specs/tarefas/registros/`):** usar `../../../img/logobelov_reduz.png` por padrão no `<link rel="icon">` de `_modelo.html` e dos registros `<NomeDaPastaRaiz>_YYYY-MM.html`; assim que a aplicação dentro de `App/` possuir um ícone próprio, copiar esse ícone também para `img/` na raiz do Harness e substituir o `<link rel="icon">` nesses arquivos HTML de `specs/tarefas/registros/`.
 
 ## 2. Gestão de Especificações e Tarefas (Obrigatório)
 - Este projeto adota a skill **`Belov_skill_specs-gestao-tarefas`** (fonte única em [`.agent/skills/Belov_skill_specs-gestao-tarefas/SKILL.md`](.agent/skills/Belov_skill_specs-gestao-tarefas/SKILL.md)).

@@ -94,23 +94,23 @@ export function Workspace({ media, hasMediaFile, initialSegments, initialSeekMs 
   return (
     <>
       {media.provider === "mock" && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="tom-atencao mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card border px-4 py-3 text-sm">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning-text" />
             <div>
-              <p className="font-medium">Transcrição em modo demonstração (mock)</p>
-              <p className="text-xs text-amber-800">
+              <p className="font-medium text-warning-text">Transcrição em modo demonstração (mock)</p>
+              <p className="text-xs text-main">
                 Estes trechos são simulados. Para transcrever o áudio completo real, configure{" "}
-                <code className="rounded bg-amber-100 px-1">TRANSCRIPTION_PROVIDER=&quot;local&quot;</code> em{" "}
-                <code className="rounded bg-amber-100 px-1">App/.env</code>, reinicie o servidor e clique em{" "}
+                <code className="rounded bg-surface px-1 font-mono">TRANSCRIPTION_PROVIDER=&quot;local&quot;</code> em{" "}
+                <code className="rounded bg-surface px-1 font-mono">App/.env</code>, reinicie o servidor e clique em{" "}
                 <strong>Re-transcrever</strong>.
               </p>
-              {retranscribeError && <p className="mt-1 text-xs text-red-700">{retranscribeError}</p>}
+              {retranscribeError && <p className="mt-1 text-xs text-danger-text">{retranscribeError}</p>}
             </div>
           </div>
           <button
             type="button"
-            className="btn-secondary shrink-0 border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+            className="btn-secondary shrink-0"
             disabled={retranscribing}
             onClick={() => void handleRetranscribe()}
           >
@@ -121,7 +121,7 @@ export function Workspace({ media, hasMediaFile, initialSegments, initialSeekMs 
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="ml-auto flex items-center gap-2 text-xs text-slate-500">
+        <label className="ml-auto flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
           Acompanhar reprodução
         </label>
@@ -161,7 +161,7 @@ export function Workspace({ media, hasMediaFile, initialSegments, initialSeekMs 
                 initialSeekMs={initialSeekMs}
               />
             ) : (
-              <p className="py-6 text-center text-sm text-slate-400">Mídia original indisponível para reprodução.</p>
+              <p className="py-6 text-center text-sm text-muted">Mídia original indisponível para reprodução.</p>
             )}
           </div>
         </aside>
@@ -204,8 +204,8 @@ export function Workspace({ media, hasMediaFile, initialSegments, initialSeekMs 
           onChange={(e) => rename && setRename({ ...rename, value: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && void submitRename()}
         />
-        <p className="mt-2 text-xs text-slate-500">O novo nome será aplicado a todos os trechos deste falante.</p>
-        {renameError && <p className="mt-2 text-sm text-red-600">{renameError}</p>}
+        <p className="mt-2 text-xs text-muted">O novo nome será aplicado a todos os trechos deste falante.</p>
+        {renameError && <p className="mt-2 text-sm text-danger-text">{renameError}</p>}
       </Modal>
     </>
   );

@@ -83,10 +83,10 @@ export function ExportModal({ open, onClose, mediaId, hasMediaFile }: Props) {
   };
 
   const check = (label: string, value: boolean, set: (v: boolean) => void, disabled?: boolean, hint?: string) => (
-    <label className={`flex items-center gap-2 text-sm ${disabled ? "text-slate-400" : "text-slate-700"}`}>
+    <label className={`flex items-center gap-2 text-sm ${disabled ? "text-muted opacity-60" : "text-main"}`}>
       <input type="checkbox" checked={value && !disabled} disabled={disabled} onChange={(e) => set(e.target.checked)} />
       {label}
-      {hint && <span className="text-xs text-slate-400">({hint})</span>}
+      {hint && <span className="text-xs text-muted">({hint})</span>}
     </label>
   );
 
@@ -119,12 +119,12 @@ export function ExportModal({ open, onClose, mediaId, hasMediaFile }: Props) {
             key={f.value}
             type="button"
             onClick={() => setFormat(f.value)}
-            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-              format === f.value ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 hover:bg-slate-50"
+            className={`cursor-pointer rounded-input border px-3 py-2 text-left text-sm transition-colors ${
+              format === f.value ? "tom-info border-primary" : "border-border text-main hover:bg-surface-hover"
             }`}
           >
             <span className="block font-medium">{f.label}</span>
-            <span className="text-xs text-slate-500">{f.hint}</span>
+            <span className="text-xs text-muted">{f.hint}</span>
           </button>
         ))}
       </div>
@@ -135,7 +135,7 @@ export function ExportModal({ open, onClose, mediaId, hasMediaFile }: Props) {
         {check("ID do Falante", includeSpeakers, setIncludeSpeakers)}
       </div>
 
-      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="tom-perigo mt-4 rounded-input border px-3 py-2 text-sm">{error}</p>}
     </Modal>
   );
 }

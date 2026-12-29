@@ -13,7 +13,7 @@ export function TagPill({ tag, active = false, onClick, small = false }: Props) 
   );
   const base = `inline-flex items-center gap-1.5 rounded-full border font-medium ${size}`;
   if (!onClick) {
-    return <span className={`${base} border-slate-200 bg-white text-slate-600`}>{content}</span>;
+    return <span className={`${base} border-border bg-surface text-muted`}>{content}</span>;
   }
   return (
     <button
@@ -21,7 +21,7 @@ export function TagPill({ tag, active = false, onClick, small = false }: Props) 
       onClick={onClick}
       aria-pressed={active}
       className={`${base} cursor-pointer transition-colors ${
-        active ? "border-transparent text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+        active ? "border-transparent text-white" : "border-border bg-surface text-muted hover:bg-surface-hover hover:text-main"
       }`}
       style={active ? { backgroundColor: color } : undefined}
     >

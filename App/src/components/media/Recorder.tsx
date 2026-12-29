@@ -239,25 +239,25 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
       <div className="card p-6">
         <div className="flex flex-col items-center gap-4 text-center">
           <div
-            className={`flex h-20 w-20 items-center justify-center rounded-full transition-colors ${
+            className={`flex h-20 w-20 items-center justify-center rounded-full border transition-colors ${
               state === "recording"
-                ? "bg-red-100 text-red-600 ring-4 ring-red-200"
+                ? "tom-perigo ring-4 ring-danger/20"
                 : state === "paused"
-                  ? "bg-amber-100 text-amber-600"
-                  : "bg-brand-50 text-brand-600"
+                  ? "tom-atencao"
+                  : "tom-info"
             }`}
           >
             <Mic size={34} />
           </div>
 
-          <div className="font-mono text-3xl font-semibold tracking-tight text-slate-900">
+          <div className="font-mono text-3xl font-semibold tracking-tight text-main">
             {formatDuration(elapsedSec)}
           </div>
 
           {/* Medidor de nível de áudio */}
-          <div className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-slate-100" aria-label="Nível do microfone">
+          <div className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-surface-active" aria-label="Nível do microfone">
             <div
-              className="h-full rounded-full bg-brand-600 transition-all duration-75"
+              className="h-full rounded-full bg-primary transition-all duration-75"
               style={{ width: `${state === "recording" ? Math.max(4, level) : 0}%` }}
             />
           </div>
@@ -275,7 +275,7 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
                   {state === "recording" ? <Pause size={16} /> : <Play size={16} />}
                   {state === "recording" ? "Pausar" : "Retomar"}
                 </button>
-                <button type="button" className="btn bg-red-600 text-white hover:bg-red-700" onClick={stopRecording}>
+                <button type="button" className="btn bg-danger text-white hover:opacity-90" onClick={stopRecording}>
                   <Square size={15} /> Parar gravação
                 </button>
               </>
@@ -320,17 +320,17 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
           </select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-input border border-border px-3 py-2.5">
           <span>
-            <span className="block text-sm font-medium">Diarização de falantes</span>
-            <span className="block text-xs text-slate-500">Identifica quem está falando em cada trecho</span>
+            <span className="block text-sm font-medium text-main">Diarização de falantes</span>
+            <span className="block text-xs text-muted">Identifica quem está falando em cada trecho</span>
           </span>
           <input
             type="checkbox"
             role="switch"
             checked={diarization}
             onChange={(e) => setDiarization(e.target.checked)}
-            className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-brand-600 checked:before:translate-x-4"
+            className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-border transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-action checked:before:translate-x-4"
           />
         </label>
 
@@ -355,7 +355,7 @@ export function Recorder({ collections, tags, onUploaded }: Props) {
           </div>
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-text">{error}</p>}
 
         <div className="flex justify-end pt-1">
           <button

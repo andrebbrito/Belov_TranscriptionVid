@@ -1,6 +1,7 @@
 # Tarefas concluídas aguardando sincronização Git (histórico oficial fica em specs/tarefas/registros/)
 specs/tarefas/concluidas/*
 !specs/tarefas/concluidas/.gitkeep
+.tmp-belov-ux-ui/
 
 # Dependências e build
 node_modules/

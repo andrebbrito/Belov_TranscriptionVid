@@ -1,0 +1,9 @@
+<g fill="currentColor">
+  <rect x="218" y="132" width="76" height="136" rx="38"/>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="round">
+  <path d="M180 232 V248 A76 76 0 0 0 332 248 V232" stroke-width="28"/>
+  <path d="M256 324 V372 M212 372 H300" stroke-width="28"/>
+  <path d="M142 184 A82 82 0 0 0 142 292" stroke-width="24"/>
+  <path d="M370 184 A82 82 0 0 1 370 292" stroke-width="24"/>
+</g>

@@ -27,10 +27,10 @@ type Props = {
 };
 
 function StepIcon({ status }: { status: PipelineStepDTO["status"] }) {
-  if (status === "done") return <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />;
-  if (status === "active") return <Loader2 size={16} className="shrink-0 animate-spin text-brand-600" />;
-  if (status === "error") return <AlertCircle size={16} className="shrink-0 text-red-600" />;
-  return <Circle size={16} className="shrink-0 text-slate-300" />;
+  if (status === "done") return <CheckCircle2 size={16} className="shrink-0 text-success-text" />;
+  if (status === "active") return <Loader2 size={16} className="shrink-0 animate-spin text-primary" />;
+  if (status === "error") return <AlertCircle size={16} className="shrink-0 text-danger-text" />;
+  return <Circle size={16} className="shrink-0 text-muted opacity-50" />;
 }
 
 /**
@@ -129,18 +129,18 @@ export function TranscriptionProgressCard({
 
   if (status === "ERROR") {
     return (
-      <div className="card border-red-200 bg-red-50/50 p-6">
+      <div className="tom-perigo rounded-card border p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <AlertCircle size={20} className="mt-0.5 shrink-0 text-red-600" />
+            <AlertCircle size={20} className="mt-0.5 shrink-0 text-danger-text" />
             <div>
-              <h2 className="text-base font-semibold text-red-900">Falha na transcrição</h2>
-              <p className="mt-1 text-sm text-red-700">{errorMessage ?? "Erro desconhecido durante o processamento."}</p>
+              <h2 className="text-base font-semibold text-danger-text">Falha na transcrição</h2>
+              <p className="mt-1 text-sm text-main">{errorMessage ?? "Erro desconhecido durante o processamento."}</p>
             </div>
           </div>
           <button type="button" className="btn-primary shrink-0" disabled={retrying} onClick={() => void retry()}>
             <RefreshCw size={15} className={retrying ? "animate-spin" : ""} />
-            {retrying ? "Reiniciando..." : "Tentar novamente"}
+            {retrying ? "Reiniciando..." : "Tentar Novamente"}
           </button>
         </div>
       </div>
@@ -151,12 +151,12 @@ export function TranscriptionProgressCard({
     <div className="card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Loader2 size={20} className="shrink-0 animate-spin text-brand-600" />
+          <Loader2 size={20} className="shrink-0 animate-spin text-primary" />
           <div className="min-w-0">
-            <p className="font-semibold text-slate-900">
-              Transcrição em andamento <span className="font-mono text-brand-600">({progress}%)</span>
+            <p className="font-semibold text-main">
+              Transcrição em andamento <span className="font-mono text-primary-text">({progress}%)</span>
             </p>
-            <p className="truncate text-sm text-slate-500">{stage}</p>
+            <p className="truncate text-sm text-muted">{stage}</p>
           </div>
         </div>
 
@@ -180,27 +180,27 @@ export function TranscriptionProgressCard({
 
       {/* Barra de progresso iniciando do zero até 100% */}
       <div
-        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-surface-active"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
       >
         <div
-          className="h-full rounded-full bg-brand-600 transition-all duration-300 ease-out"
+          className="h-full rounded-full bg-primary transition-all duration-300 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <p className="mt-2 text-xs text-slate-400">
+      <p className="mt-2 text-xs text-muted">
         Esta página será atualizada automaticamente assim que a transcrição concluir.
       </p>
 
       {expanded && (
-        <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 lg:grid-cols-2">
+        <div className="mt-5 grid gap-4 border-t border-border pt-5 lg:grid-cols-2">
           {/* Checklist de etapas */}
           <div>
-            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
               Etapas do processamento
             </h3>
             {steps.length > 0 ? (
@@ -208,14 +208,14 @@ export function TranscriptionProgressCard({
                 {steps.map((step) => (
                   <li
                     key={step.id}
-                    className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-sm ${
+                    className={`flex items-start gap-2.5 rounded-input px-2.5 py-2 text-sm ${
                       step.status === "active"
-                        ? "bg-brand-50/70 font-medium text-slate-900"
+                        ? "tom-info border font-medium"
                         : step.status === "done"
-                          ? "text-slate-700"
+                          ? "text-main"
                           : step.status === "error"
-                            ? "bg-red-50 text-red-800"
-                            : "text-slate-400"
+                            ? "tom-perigo border"
+                            : "text-muted"
                     }`}
                   >
                     <span className="mt-0.5">
@@ -224,25 +224,25 @@ export function TranscriptionProgressCard({
                     <span className="min-w-0 flex-1">
                       <span className="block">{step.label}</span>
                       {step.detail && (
-                        <span className="block truncate text-xs font-normal text-slate-500">{step.detail}</span>
+                        <span className="block truncate text-xs font-normal text-muted">{step.detail}</span>
                       )}
                     </span>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="text-xs text-slate-400">Aguardando início das etapas...</p>
+              <p className="text-xs text-muted">Aguardando início das etapas...</p>
             )}
           </div>
 
           {/* Log ao vivo */}
           <div className="flex flex-col">
-            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
               <Terminal size={13} /> Acompanhamento em tempo real
             </h3>
             <div
               ref={logBoxRef}
-              className="h-48 overflow-y-auto rounded-lg border border-slate-200 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-200"
+              className="h-48 overflow-y-auto rounded-input border border-border bg-bg p-3 font-mono text-xs leading-relaxed text-main"
             >
               {logs.length > 0 ? (
                 logs.map((line, i) => (
@@ -251,7 +251,7 @@ export function TranscriptionProgressCard({
                   </div>
                 ))
               ) : (
-                <span className="text-slate-500">Aguardando saída do processador...</span>
+                <span className="text-muted">Aguardando saída do processador...</span>
               )}
             </div>
           </div>

@@ -61,13 +61,13 @@ function CollectionForm({ collection, onClose, onSaved }: Omit<Props, "open">) {
               aria-label={`Cor ${c}`}
               aria-pressed={color === c}
               onClick={() => setColor(c)}
-              className={`h-7 w-7 cursor-pointer rounded-full ring-offset-2 ${color === c ? "ring-2 ring-slate-400" : ""}`}
+              className={`h-7 w-7 cursor-pointer rounded-full ring-offset-2 ring-offset-surface ${color === c ? "ring-2 ring-primary" : ""}`}
               style={{ backgroundColor: c }}
             />
           ))}
         </div>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-text">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secondary" onClick={onClose}>Cancelar</button>
         <button type="submit" className="btn-primary" disabled={saving || !name.trim()}>

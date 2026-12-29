@@ -14,6 +14,7 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "gerar-assets": "node scripts/gerar-assets-sistema.mjs",
     "postinstall": "prisma generate"
   },
   "prisma": {
@@ -29,10 +30,12 @@
     "pdf-lib": "^1.17.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "recharts": "^3.11.3",
     "yt-dlp-wrap": "^2.3.12",
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/fluent-ffmpeg": "^2.1.28",
     "@types/node": "^22.10.0",

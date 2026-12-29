@@ -1,0 +1,8 @@
+<!-- Glifo de EXEMPLO (operadores + − × = em grade 2x2), viewBox 0 0 512 512, ~56% do diâmetro.
+     Substitua por um glifo que represente o domínio do seu sistema (ver references/geracao-icones-e-login.md). -->
+<g stroke="currentColor" stroke-width="36" stroke-linecap="round" fill="none">
+  <path d="M176 128 V224 M128 176 H224"/>
+  <path d="M288 176 H384"/>
+  <path d="M142 302 L210 370 M210 302 L142 370"/>
+  <path d="M288 312 H384 M288 360 H384"/>
+</g>

@@ -1,6 +1,7 @@
 import { ArrowLeft, Folder } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/belov/PageHeader";
 import { FilesBrowser } from "@/components/dashboard/FilesBrowser";
 import { collectionModel } from "@/models/collection.model";
 import { mediaFileModel } from "@/models/mediaFile.model";
@@ -18,22 +19,15 @@ export default async function CollectionDetailPage({ params }: { params: Promise
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-8">
-      <Link href="/collections" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-        <ArrowLeft size={14} /> Coleções
+    <div>
+      <Link href="/collections" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-main">
+        <ArrowLeft size={14} /> Voltar para Coleções
       </Link>
-      <div className="mb-6 flex items-center gap-3">
-        <span
-          className="flex h-10 w-10 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${collection.color ?? "#64748b"}1a`, color: collection.color ?? "#64748b" }}
-        >
-          <Folder size={20} />
-        </span>
-        <div>
-          <h1 className="text-2xl font-semibold">{collection.name}</h1>
-          <p className="text-sm text-slate-500">{collection.mediaCount} arquivo(s)</p>
-        </div>
-      </div>
+      <PageHeader
+        icone={<Folder />}
+        titulo={collection.name}
+        subtitulo={`${collection.mediaCount} arquivo(s) organizados nesta coleção.`}
+      />
       <FilesBrowser initialItems={media.items} tags={tags} collectionId={id} pageSize={100} />
     </div>
   );

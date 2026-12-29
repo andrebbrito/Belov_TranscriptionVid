@@ -53,8 +53,8 @@ export function CollectionsGrid({ collections, createOpen, onCreateOpenChange }:
               <Folder size={20} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{c.name}</span>
-              <span className="block text-xs text-slate-500">
+              <span className="block truncate text-sm font-medium text-main">{c.name}</span>
+              <span className="block text-xs text-muted">
                 {c.mediaCount} {c.mediaCount === 1 ? "arquivo" : "arquivos"}
               </span>
             </span>
@@ -70,12 +70,12 @@ export function CollectionsGrid({ collections, createOpen, onCreateOpenChange }:
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-sm font-medium text-slate-500 hover:border-brand-500 hover:text-brand-600"
+          className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-card border-2 border-dashed border-border text-sm font-medium text-muted transition-colors hover:border-primary hover:text-primary-text"
         >
           <Plus size={16} /> Adicionar coleção
         </button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger-text">{error}</p>}
 
       <CollectionFormModal
         open={isCreateOpen || editing !== null}

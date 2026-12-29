@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
+import { BelovLogo } from "@/components/belov/BelovLogo";
 import { PublicTranscript } from "@/components/workspace/PublicTranscript";
 import { loadPublicShare } from "@/controllers/share.controller";
 import { formatDateTime, formatDuration } from "@/lib/time";
@@ -32,11 +32,11 @@ export default async function SharePage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
-      <header className="mb-5 flex items-center gap-3">
-        <Image src="/logobelov.png" alt="Belov" width={36} height={36} className="h-9 w-auto" />
+      <header className="mb-6 flex flex-wrap items-center gap-4 border-b border-border pb-4">
+        <BelovLogo altura={28} className="shrink-0 text-belov dark:text-white" />
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold break-words">{dto.title}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-semibold text-main break-words">{dto.title}</h1>
+          <p className="text-sm text-muted">
             <span className="font-mono">{formatDuration(dto.durationSec)}</span> · {formatDateTime(dto.createdAt)} ·
             Somente leitura
           </p>

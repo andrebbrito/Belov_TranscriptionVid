@@ -1,10 +1,5 @@
-import { DashboardView } from "@/components/dashboard/DashboardView";
-import { getDashboardData } from "@/controllers/dashboard.controller";
-import { collectionModel } from "@/models/collection.model";
+import { TelaLogin } from "@/components/login/TelaLogin";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const [dashboard, allCollections] = await Promise.all([getDashboardData(), collectionModel.list()]);
-  return <DashboardView {...dashboard} allCollections={allCollections} />;
+export default function HomePage() {
+  return <TelaLogin />;
 }

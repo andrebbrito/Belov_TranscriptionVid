@@ -182,14 +182,14 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
     <div className="space-y-3">
       {tags.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500">Filtrar por tags:</span>
+          <span className="text-xs font-medium text-muted">Filtrar por tags:</span>
           {tags.map((t) => (
             <TagPill key={t.id} tag={t} active={selectedTags.includes(t.id)} onClick={() => toggleTag(t.id)} />
           ))}
           {selectedTags.length > 0 && (
             <button
               type="button"
-              className="cursor-pointer text-xs text-brand-600 hover:underline"
+              className="cursor-pointer text-xs text-primary-text hover:underline"
               onClick={() => {
                 setSelectedTags([]);
                 void reload([]);
@@ -201,11 +201,11 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-text">{error}</p>}
 
-      <div className={`card overflow-visible ${loading ? "opacity-60" : ""}`}>
+      <div className={`card overflow-x-auto ${loading ? "opacity-60" : ""}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 text-xs text-slate-500">
+          <thead className="border-b border-border text-xs text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Nome</th>
               <th className="px-4 py-3 font-medium">Coleção</th>
@@ -215,20 +215,20 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
               <th className="px-4 py-3 text-right font-medium">Ação</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {items.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                <td colSpan={6} className="px-4 py-10 text-center text-muted">
                   {selectedTags.length ? "Nenhum arquivo com as tags selecionadas." : "Nenhum arquivo ainda. Envie sua primeira mídia."}
                 </td>
               </tr>
             )}
             {items.map((m) => (
-              <tr key={m.id} className="hover:bg-slate-50/60">
+              <tr key={m.id} className="hover:bg-surface-hover">
                 <td className="max-w-xs px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <FileAudio size={16} className="shrink-0 text-brand-600" />
-                    <span className="truncate font-medium">{m.title}</span>
+                    <FileAudio size={16} className="shrink-0 text-primary" />
+                    <span className="truncate font-medium text-main">{m.title}</span>
                   </div>
                   {m.tags.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1 pl-6">
@@ -246,28 +246,28 @@ export function FilesBrowser({ initialItems, tags, collectionId, pageSize = 20, 
                     onChange={(value) => void changeCollection(m, value)}
                   />
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-slate-600">{m.durationLabel}</td>
+                <td className="px-4 py-3 font-mono text-xs text-muted">{m.durationLabel}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
                       <StatusBadge status={m.status} />
                       {(m.status === "QUEUED" || m.status === "PROCESSING") && (
-                        <span className="font-mono text-[11px] text-slate-500">{m.progress}%</span>
+                        <span className="font-mono text-[11px] text-muted">{m.progress}%</span>
                       )}
                     </div>
                     {(m.status === "QUEUED" || m.status === "PROCESSING") && stagesById[m.id] && (
-                      <span className="max-w-[220px] truncate text-[11px] text-slate-500" title={stagesById[m.id]}>
+                      <span className="max-w-[220px] truncate text-[11px] text-muted" title={stagesById[m.id]}>
                         {stagesById[m.id]}
                       </span>
                     )}
                     {m.status === "ERROR" && m.errorMessage && (
-                      <span className="max-w-[200px] truncate text-[11px] text-red-600" title={m.errorMessage}>
+                      <span className="max-w-[200px] truncate text-[11px] text-danger-text" title={m.errorMessage}>
                         {m.errorMessage}
                       </span>
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-slate-600">{formatDateTime(m.createdAt)}</td>
+                <td className="px-4 py-3 text-muted">{formatDateTime(m.createdAt)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
                     <Link href={`/files/${m.id}`} className="btn-secondary px-3 py-1 text-xs">Ver</Link>
@@ -317,8 +317,8 @@ function CollectionSelect({
     <select
       aria-label={`Coleção de ${media.title}`}
       title={current ? `Coleção: ${current.name}` : "Sem coleção — clique para classificar"}
-      className={`max-w-[180px] cursor-pointer truncate rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-slate-200 hover:bg-white focus:border-brand-500 focus:outline-none disabled:cursor-wait disabled:opacity-60 ${
-        current ? "text-slate-600" : "italic text-slate-400"
+      className={`max-w-[180px] cursor-pointer truncate rounded-btn border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-border hover:bg-surface focus:border-primary focus:outline-none disabled:cursor-wait disabled:opacity-60 ${
+        current ? "text-main" : "italic text-muted"
       }`}
       value={current?.id ?? ""}
       disabled={saving}
@@ -362,7 +362,7 @@ function RenameForm({ media, onClose, onSaved }: { media: MediaFileDTO; onClose:
   return (
     <form onSubmit={submit} className="space-y-4">
       <input autoFocus className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-text">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secondary" onClick={onClose}>Cancelar</button>
         <button type="submit" className="btn-primary" disabled={saving || !title.trim()}>Salvar</button>

@@ -1,48 +1,317 @@
+/* ==========================================================================
+   Belov Design System — Tailwind CSS v4
+   Fonte dos valores: identidade-visual-belov.md (Harness / Skill Belov_Skill_UX_UI)
+   Tema: Dark padrão (telas logadas) | Light via classe .light no <html>
+   ========================================================================== */
 @import "tailwindcss";
 
-@theme {
-  --color-brand-50: #eef5fc;
-  --color-brand-100: #d6e6f7;
-  --color-brand-200: #a9cbef;
-  --color-brand-500: #1f6fc7;
-  --color-brand-600: #0b5cad;
-  --color-brand-700: #094a8c;
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-}
+/* Variante utilitária para ajustes pontuais: light:bg-white, dark:... */
+@custom-variant light (&:where(.light, .light *));
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* --------------------------------------------------------------------------
+   1. Tokens (CSS Variables) — DARK é o padrão
+   -------------------------------------------------------------------------- */
 :root {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --bg: #0d1219;
+  --surface: #16202c;
+  --surface-hover: #1c2938;
+  --surface-active: #1e2b3c;
+  --border: #2b3a4a;
+
+  /* Texto */
+  --text-main: #e2e8f0;
+  --text-muted: #8b9bb4;
+
+  /* Ação / informação (um único azul por tela) */
+  --primary: #3498db;
+  --primary-hover: #2980b9;
+  --primary-deep: #1f618d;
+  --primary-text: #5dade2; /* azul para TEXTO/links (AA sobre --surface) */
+  --action: #2471a3; /* fundo de botão primário com texto branco (AA 5.3:1) */
+  --action-hover: #1f618d;
+
+  /* Semânticas (preenchimentos, ícones, gráficos) */
+  --success: #2ecc71;
+  --danger: #e74c3c;
+  --warning: #f1c40f;
+  --alert: #f39c12;
+
+  /* Semânticas para TEXTO (contraste AA garantido) */
+  --success-text: #2ecc71;
+  --danger-text: #ef7a6e;
+  --warning-text: #f4d03f;
+  --alert-text: #f5b041;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --backdrop: rgba(5, 9, 14, 0.7);
+
+  /* Login (Light-first; estes são os valores do Login em modo escuro) */
+  --login-bg: #0d1b2a;
+  --login-card: #16263a;
+  --login-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --login-title: #4aa3e8;
+  --login-text: #e2e8f0;
+  --login-label: #e2e8f0;
+  --login-muted: #8b9bb4;
+  --login-input-bg: #0f1d2e;
+  --login-input-border: #2f4560;
+  --login-focus: #4aa3e8;
+  --login-btn: #1769b5;
+  --login-btn-hover: #1f7acc;
+  --login-toggle-bg: transparent;
+  --login-toggle-fg: #8b9bb4;
+  --login-toggle-border: #2f4560;
+  --login-brand-text: #e2e8f0;
+  --login-brand-belov: #4aa3e8;
+  --caps-lock: #f39c12;
+}
+
+.light {
   color-scheme: light;
+
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-hover: #f8fafc;
+  --surface-active: #e2e8f0;
+  --border: #cbd5e1;
+
+  --text-main: #0f172a;
+  --text-muted: #475569;
+
+  --primary-text: #1f618d;
+
+  --success: #27ae60;
+  --danger: #c0392b;
+  --warning: #f39c12;
+  --alert: #f39c12;
+
+  --success-text: #1e8449;
+  --danger-text: #a93226;
+  --warning-text: #9a5b00;
+  --alert-text: #9a5b00;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-elevated: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --backdrop: rgba(15, 23, 42, 0.45);
+
+  --login-bg: #bedff4;
+  --login-card: #ffffff;
+  --login-shadow: 0 10px 30px rgba(15, 98, 172, 0.12);
+  --login-title: #0f62ac;
+  --login-text: #1e293b;
+  --login-label: #1e293b;
+  --login-muted: #64748b;
+  --login-input-bg: #ffffff;
+  --login-input-border: #cbd5e1;
+  --login-focus: #0f62ac;
+  --login-btn: #0f62ac;
+  --login-btn-hover: #0c5190;
+  --login-toggle-bg: transparent;
+  --login-toggle-fg: #334155;
+  --login-toggle-border: #7fa9c6;
+  --login-brand-text: #2d333a;
+  --login-brand-belov: #0f62ac;
+  --caps-lock: #b9770e;
 }
 
-body {
-  background: #f7f8fa;
-  color: #0f172a;
+/* --------------------------------------------------------------------------
+   2. Mapeamento para utilitários Tailwind (bg-surface, text-muted, rounded-card...)
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-border: var(--border);
+  --color-main: var(--text-main);
+  --color-muted: var(--text-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-text: var(--primary-text);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-alert: var(--alert);
+  --color-success-text: var(--success-text);
+  --color-danger-text: var(--danger-text);
+  --color-warning-text: var(--warning-text);
+  --color-alert-text: var(--alert-text);
+
+  --color-login-bg: var(--login-bg);
+  --color-login-card: var(--login-card);
+  --color-login-title: var(--login-title);
+  --color-login-text: var(--login-text);
+  --color-login-label: var(--login-label);
+  --color-login-muted: var(--login-muted);
+  --color-login-input: var(--login-input-bg);
+  --color-login-input-border: var(--login-input-border);
+  --color-login-focus: var(--login-focus);
+  --color-login-btn: var(--login-btn);
+  --color-login-btn-hover: var(--login-btn-hover);
+  --color-login-toggle: var(--login-toggle-bg);
+  --color-login-toggle-fg: var(--login-toggle-fg);
+  --color-login-toggle-border: var(--login-toggle-border);
+  --color-login-brand-text: var(--login-brand-text);
+  --color-login-brand-belov: var(--login-brand-belov);
+  --color-caps-lock: var(--caps-lock);
+
+  /* Marca institucional (fixas) */
+  --color-belov: #0f62ac;
+  --color-belov-claro: #4aa3e8;
+
+  /* Compatibilidade de tokens brand-* com a paleta oficial Belov */
+  --color-brand-50: color-mix(in srgb, var(--primary) 14%, transparent);
+  --color-brand-100: color-mix(in srgb, var(--primary) 24%, transparent);
+  --color-brand-200: color-mix(in srgb, var(--primary) 38%, transparent);
+  --color-brand-500: var(--primary);
+  --color-brand-600: var(--action);
+  --color-brand-700: var(--action-hover);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif-italic: Georgia, "Playfair Display", "Times New Roman", serif;
+
+  /* Raios oficiais */
+  --radius-btn: 6px;
+  --radius-input: 8px;
+  --radius-card: 10px;
+  --radius-panel: 12px;
+  --radius-modal: 14px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
+
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.16s ease-out;
 }
 
+@keyframes pulse-soft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    font-size: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Componentes utilitários (superfícies translúcidas semânticas)
+   Fundo 10–18% da cor + borda 30% + texto 100%
+   -------------------------------------------------------------------------- */
+@utility tom-info {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--primary-text);
+}
+@utility tom-sucesso {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+  color: var(--success-text);
+}
+@utility tom-perigo {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  color: var(--danger-text);
+}
+@utility tom-atencao {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+  color: var(--warning-text);
+}
+@utility tom-neutro {
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  border-color: color-mix(in srgb, var(--text-muted) 30%, transparent);
+  color: var(--text-muted);
+}
+
+/* Container da marca na Tela de Login (BelovSystemBrand): escala ícone, título, linha e logo BELOV via cqw */
+.belov-brand-lockup {
+  container-type: inline-size;
+}
+
+/* --------------------------------------------------------------------------
+   5. Utilitários de compatibilidade do projeto alinhados aos tokens Belov
+   -------------------------------------------------------------------------- */
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white;
+  @apply rounded-card border border-border bg-surface shadow-card;
 }
 
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-btn px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-action text-white hover:bg-action-hover;
 }
 
 @utility btn-secondary {
-  @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50;
+  @apply btn border border-border bg-surface text-main hover:bg-surface-hover;
 }
 
 @utility btn-ghost {
-  @apply btn text-slate-600 hover:bg-slate-100;
+  @apply btn text-muted hover:bg-surface-hover hover:text-main;
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-input border border-border bg-bg px-3 py-2 text-sm text-main placeholder:text-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/20;
 }
 
 @utility label {
-  @apply mb-1 block text-xs font-semibold tracking-wide text-slate-500 uppercase;
+  @apply mb-1 block text-xs font-semibold tracking-wide text-muted uppercase;
 }

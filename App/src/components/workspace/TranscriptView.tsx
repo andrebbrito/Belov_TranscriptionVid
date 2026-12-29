@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import type { TranscriptSegmentDTO } from "@/lib/dto";
 import { formatTimestamp } from "@/lib/time";
 
-const SPEAKER_COLORS = ["text-brand-700", "text-violet-700", "text-emerald-700", "text-amber-700", "text-rose-700", "text-cyan-700"];
+const SPEAKER_COLORS = ["text-primary-text", "text-success-text", "text-warning-text", "text-danger-text"];
 
 function speakerColor(speakerId: string | null): string {
-  if (speakerId === null) return "text-slate-600";
+  if (speakerId === null) return "text-muted";
   const n = [...speakerId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   return SPEAKER_COLORS[n % SPEAKER_COLORS.length];
 }
@@ -83,7 +83,7 @@ export function TranscriptView({
   };
 
   if (segments.length === 0) {
-    return <p className="px-2 py-10 text-center text-sm text-slate-400">Nenhum trecho de transcrição disponível.</p>;
+    return <p className="px-2 py-10 text-center text-sm text-muted">Nenhum trecho de transcrição disponível.</p>;
   }
 
   return (
@@ -98,15 +98,19 @@ export function TranscriptView({
           <li
             key={seg.id}
             id={`seg-${seg.id}`}
-            className={`group rounded-lg px-3 py-2 transition-colors ${
-              isActive ? "bg-brand-50 ring-1 ring-brand-200" : isHighlight ? "bg-amber-50 ring-1 ring-amber-200" : "hover:bg-slate-50"
+            className={`group rounded-input px-3 py-2 transition-colors ${
+              isActive
+                ? "tom-info border"
+                : isHighlight
+                  ? "tom-atencao border"
+                  : "hover:bg-surface-hover"
             }`}
           >
             <div className="mb-0.5 flex items-center gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => onSeek(seg.startMs)}
-                className="rounded px-1 font-mono text-brand-600 hover:bg-brand-100"
+                className="cursor-pointer rounded px-1 font-mono text-primary-text hover:bg-surface-active"
                 title="Reproduzir a partir deste ponto"
               >
                 {formatTimestamp(seg.startMs, durationMs)}
@@ -118,13 +122,13 @@ export function TranscriptView({
                   <button
                     type="button"
                     onClick={() => onRenameSpeaker(seg.speakerId!, label)}
-                    className={`font-semibold hover:underline ${speakerColor(seg.speakerId)}`}
+                    className={`cursor-pointer font-semibold hover:underline ${speakerColor(seg.speakerId)}`}
                     title="Renomear falante em toda a transcrição"
                   >
                     {label}
                   </button>
                 ))}
-              {seg.editedAt && <span className="text-slate-400">· editado</span>}
+              {seg.editedAt && <span className="text-muted">· editado</span>}
               {!readOnly && onSaveText && !isEditing && (
                 <button
                   type="button"
@@ -132,7 +136,7 @@ export function TranscriptView({
                     setError(null);
                     setEditing({ id: seg.id, text: seg.text });
                   }}
-                  className="ml-auto rounded p-1 text-slate-400 opacity-0 group-hover:opacity-100 hover:bg-slate-200 hover:text-slate-700 focus:opacity-100"
+                  className="ml-auto cursor-pointer rounded p-1 text-muted opacity-0 group-hover:opacity-100 hover:bg-surface-active hover:text-main focus:opacity-100"
                   aria-label="Editar trecho"
                 >
                   <Pencil size={13} />
@@ -152,7 +156,7 @@ export function TranscriptView({
                     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void save();
                   }}
                 />
-                {error && <p className="text-xs text-red-600">{error}</p>}
+                {error && <p className="text-xs text-danger-text">{error}</p>}
                 <div className="flex justify-end gap-2">
                   <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setEditing(null)} disabled={saving}>
                     <X size={13} /> Cancelar
@@ -164,11 +168,11 @@ export function TranscriptView({
               </div>
             ) : (
               <p
-                className={`text-[15px] leading-relaxed ${readOnly ? "" : "cursor-pointer"} text-slate-800`}
+                className={`text-[15px] leading-relaxed ${readOnly ? "" : "cursor-pointer"} text-main`}
                 onClick={() => onSeek(seg.startMs)}
               >
                 {translated ? seg.translatedText : seg.text}
-                {translated && <span className="mt-0.5 block text-xs text-slate-400">{seg.text}</span>}
+                {translated && <span className="mt-0.5 block text-xs text-muted">{seg.text}</span>}
               </p>
             )}
           </li>

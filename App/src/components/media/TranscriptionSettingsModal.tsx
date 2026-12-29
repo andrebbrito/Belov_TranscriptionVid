@@ -104,7 +104,7 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
         <label className="label" htmlFor="ts-title">Título</label>
         <input id="ts-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
         {source.file && (
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-muted">
             {source.file.name} · {(source.file.size / (1024 * 1024)).toFixed(2)} MB
           </p>
         )}
@@ -120,17 +120,17 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
         </select>
       </div>
 
-      <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5">
+      <label className="flex cursor-pointer items-center justify-between rounded-input border border-border px-3 py-2.5">
         <span>
-          <span className="block text-sm font-medium">Diarização de falantes</span>
-          <span className="block text-xs text-slate-500">Identifica quem está falando em cada trecho (quando suportado)</span>
+          <span className="block text-sm font-medium text-main">Diarização de falantes</span>
+          <span className="block text-xs text-muted">Identifica quem está falando em cada trecho (quando suportado)</span>
         </span>
         <input
           type="checkbox"
           role="switch"
           checked={diarization}
           onChange={(e) => setDiarization(e.target.checked)}
-          className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-brand-600 checked:before:translate-x-4"
+          className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-border transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-action checked:before:translate-x-4"
         />
       </label>
 
@@ -155,7 +155,7 @@ function SettingsForm({ source, collections, tags, onClose, onCreated }: Props &
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-text">{error}</p>}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-secondary" onClick={onClose}>Cancelar</button>
